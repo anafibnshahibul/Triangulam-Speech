@@ -8,7 +8,7 @@
          xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap uap3 desktop desktop4 desktop5 com rescap">
-  <Identity Name="TriangulumSpeech" Publisher="CN=Anaf Ibn Shahibul" Version="1.0.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="TriangulumSpeech" Publisher="CN=Anaf Ibn Shahibul" Version="1.1.0.0" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Triangulum Speech</DisplayName>
     <PublisherDisplayName>Anaf Ibn Shahibul</PublisherDisplayName>
@@ -21,8 +21,8 @@
   <Applications>
     <Application Id="App" Executable="TriangulumSpeech.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements DisplayName="Triangulum Speech"
-                          Description="Offline document and image to speech converter"
-                          BackgroundColor="#111827"
+                          Description="Convert documents and text to speech with local and online voices"
+                          BackgroundColor="#101827"
                           Square150x150Logo="Assets\Square150x150Logo.png"
                           Square44x44Logo="Assets\Square44x44Logo.png" />
       <Extensions>
@@ -88,5 +88,8 @@
       </Extensions>
     </Application>
   </Applications>
-  <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
 </Package>

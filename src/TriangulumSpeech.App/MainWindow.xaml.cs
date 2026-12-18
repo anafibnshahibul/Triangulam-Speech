@@ -16,9 +16,14 @@ public partial class MainWindow : Window
 
     private readonly PythonTextExtractor _extractor = new();
     private readonly LocalSpeechService _speechService = new();
+    private readonly OnlineSpeechService _onlineSpeechService = new();
     private readonly AudioPreview _preview = new();
     private readonly AppSettings _settings;
     private readonly bool _isInitializing;
+    private IReadOnlyList<LocalVoice> _localVoices = Array.Empty<LocalVoice>();
+    private IReadOnlyList<OnlineVoice> _onlineVoices = Array.Empty<OnlineVoice>();
+    private string _activeEngine = "Sapi";
+    private bool _suppressVoiceSelection;
 
     private CancellationTokenSource? _workCancellation;
     private string? _lastOutputPath;
@@ -44,6 +49,7 @@ public partial class MainWindow : Window
         OcrLanguageBox.SelectedItem = savedOcr ?? LocalSpeechService.OcrLanguages[0];
 
         FormatBox.SelectedIndex = _settings.Format == AudioOutputFormat.Wav ? 1 : 0;
+        SpeechEngineBox.SelectedValue = "Sapi";
         RateSlider.Value = _settings.SpeechRate;
         VolumeSlider.Value = _settings.SpeechVolume;
         UpdateSliderLabels();
@@ -68,7 +74,7 @@ public partial class MainWindow : Window
         _isInitializing = false;
         Loaded += (_, _) =>
         {
-            _ = LoadVoicesAsync();
+            _ = InitializeSpeechEnginesAsync();
             if (!string.IsNullOrWhiteSpace(inputPath))
             {
                 LoadExternalFile(inputPath);
@@ -76,24 +82,12 @@ public partial class MainWindow : Window
         };
     }
 
-    private async Task LoadVoicesAsync()
+    private async Task InitializeSpeechEnginesAsync()
     {
         try
         {
-            var voices = await Task.Run(() => _speechService.GetInstalledVoices());
-            VoiceBox.ItemsSource = voices;
-            VoiceBox.DisplayMemberPath = nameof(LocalVoice.DisplayName);
-            VoiceBox.SelectedValuePath = nameof(LocalVoice.Name);
-            if (voices.Count > 0)
-            {
-                var savedVoice = voices.FirstOrDefault(v =>
-                    string.Equals(v.Name, _settings.VoiceName, StringComparison.OrdinalIgnoreCase));
-                VoiceBox.SelectionChanged -= SettingsControl_Changed;
-                VoiceBox.SelectedItem = savedVoice ?? voices[0];
-                VoiceBox.SelectionChanged += SettingsControl_Changed;
-                UpdateVoiceHint();
-            }
-            else
+            _localVoices = await Task.Run(() => _speechService.GetInstalledVoices());
+            if (_localVoices.Count == 0)
             {
                 SetStatus("No Windows speech voices are installed.", isWarning: true);
             }
@@ -103,6 +97,151 @@ public partial class MainWindow : Window
             App.Log.Error("Could not load installed speech voices", ex);
             SetStatus("Windows Speech is unavailable on this device.", isWarning: true);
         }
+
+        RefreshVoiceChoices("Sapi");
+        await CheckOnlineVoicesAsync(restoreSavedEngine: true);
+        UpdateVoiceHint();
+    }
+
+    private async Task CheckOnlineVoicesAsync(bool restoreSavedEngine = false)
+    {
+        EngineStatusText.Text = "Checking online voice availability…";
+        RetryOnlineButton.IsEnabled = false;
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(9));
+            var voices = await _onlineSpeechService.GetVoicesAsync(timeout.Token);
+            if (voices.Count == 0)
+                throw new InvalidOperationException("No online voices were returned.");
+
+            _onlineVoices = voices;
+            OnlineEngineItem.Visibility = Visibility.Visible;
+            EngineStatusText.Text = $"{voices.Count:N0} online neural voices available.";
+            RetryOnlineButton.Visibility = Visibility.Collapsed;
+
+            if (restoreSavedEngine &&
+                string.Equals(_settings.SpeechEngine, "Edge", StringComparison.OrdinalIgnoreCase))
+            {
+                SetActiveEngine("Edge");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            SetOnlineUnavailable("Online voices could not be checked in time.");
+        }
+        catch (Exception ex)
+        {
+            App.Log.Info($"Online neural voices unavailable: {ex.Message}");
+            SetOnlineUnavailable("Online voices unavailable. Local Windows voices are ready.");
+            if (string.Equals(_activeEngine, "Edge", StringComparison.OrdinalIgnoreCase))
+            {
+                SetActiveEngine("Sapi");
+                _settings.SpeechEngine = "Sapi";
+                _settings.Save();
+            }
+        }
+        finally
+        {
+            RetryOnlineButton.IsEnabled = true;
+        }
+    }
+
+    private void SetOnlineUnavailable(string message)
+    {
+        _onlineVoices = Array.Empty<OnlineVoice>();
+        OnlineEngineItem.Visibility = Visibility.Collapsed;
+        EngineStatusText.Text = message;
+        RetryOnlineButton.Visibility = Visibility.Visible;
+    }
+
+    private void RetryOnline_Click(object sender, RoutedEventArgs e)
+    {
+        _ = CheckOnlineVoicesAsync();
+    }
+
+    private void SpeechEngine_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        var selectedEngine = (SpeechEngineBox.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "Sapi";
+        if (string.Equals(selectedEngine, _activeEngine, StringComparison.OrdinalIgnoreCase)) return;
+
+        SaveCurrentVoice(_activeEngine);
+        SetActiveEngine(selectedEngine);
+        SaveSettings();
+    }
+
+    private void SetActiveEngine(string engine)
+    {
+        _activeEngine = string.Equals(engine, "Edge", StringComparison.OrdinalIgnoreCase) ? "Edge" : "Sapi";
+        SpeechEngineBox.SelectionChanged -= SpeechEngine_SelectionChanged;
+        SpeechEngineBox.SelectedValue = _activeEngine;
+        SpeechEngineBox.SelectionChanged += SpeechEngine_SelectionChanged;
+        RefreshVoiceChoices(_activeEngine);
+        OnlinePrivacyPanel.Visibility = _activeEngine == "Edge" ? Visibility.Visible : Visibility.Collapsed;
+        UpdateVoiceHint();
+    }
+
+    private void RefreshVoiceChoices(string engine)
+    {
+        _suppressVoiceSelection = true;
+        try
+        {
+            if (string.Equals(engine, "Edge", StringComparison.OrdinalIgnoreCase))
+            {
+                VoiceLabel.Text = "ONLINE NEURAL VOICE";
+                VoiceBox.ItemsSource = _onlineVoices;
+                VoiceBox.DisplayMemberPath = nameof(OnlineVoice.DisplayName);
+                VoiceBox.SelectedValuePath = nameof(OnlineVoice.ShortName);
+                VoiceBox.SelectedItem = _onlineVoices.FirstOrDefault(v =>
+                    string.Equals(v.ShortName, _settings.EdgeVoiceName, StringComparison.OrdinalIgnoreCase))
+                    ?? _onlineVoices.FirstOrDefault();
+            }
+            else
+            {
+                VoiceLabel.Text = "INSTALLED WINDOWS VOICE";
+                VoiceBox.ItemsSource = _localVoices;
+                VoiceBox.DisplayMemberPath = nameof(LocalVoice.DisplayName);
+                VoiceBox.SelectedValuePath = nameof(LocalVoice.Name);
+                VoiceBox.SelectedItem = _localVoices.FirstOrDefault(v =>
+                    string.Equals(v.Name, _settings.VoiceName, StringComparison.OrdinalIgnoreCase))
+                    ?? _localVoices.FirstOrDefault();
+            }
+        }
+        finally
+        {
+            _suppressVoiceSelection = false;
+        }
+    }
+
+    private void Voice_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _suppressVoiceSelection) return;
+        SaveSettings();
+        UpdateVoiceHint();
+    }
+
+    private void SaveCurrentVoice(string engine)
+    {
+        if (string.Equals(engine, "Edge", StringComparison.OrdinalIgnoreCase))
+            _settings.EdgeVoiceName = (VoiceBox.SelectedItem as OnlineVoice)?.ShortName ?? _settings.EdgeVoiceName;
+        else
+            _settings.VoiceName = (VoiceBox.SelectedItem as LocalVoice)?.Name ?? _settings.VoiceName;
+    }
+
+    private void RevokeConsent_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_settings.EdgeTextConsent) return;
+        var result = MessageBox.Show(
+            this,
+            "Forget your saved permission to send text to the online speech service? You will be asked again before the next online conversion.",
+            "Forget online speech consent",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (result != MessageBoxResult.Yes) return;
+
+        _settings.EdgeTextConsent = false;
+        _settings.Save();
+        SetStatus("Online speech consent forgotten.", isSuccess: true);
     }
 
     public void LoadExternalFile(string? path)
@@ -299,6 +438,19 @@ public partial class MainWindow : Window
         var format = Enum.Parse<AudioOutputFormat>(formatItem?.Tag?.ToString() ?? "Mp3");
         var destination = Path.Combine(outputDir, rawFileName + "." + format.ToString().ToLowerInvariant());
 
+        if (_activeEngine == "Edge" && !_settings.EdgeTextConsent)
+        {
+            var consent = MessageBox.Show(
+                this,
+                "To create audio with an online neural voice, the editor text and selected voice/settings will be sent through the community edge-tts client to Microsoft's online speech service. Network metadata may also be visible to the service. File extraction remains on this device. This is not an official Microsoft developer API. Continue and remember this choice?",
+                "Allow online speech",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Information);
+            if (consent != MessageBoxResult.Yes) return;
+            _settings.EdgeTextConsent = true;
+            _settings.Save();
+        }
+
         _preview.Stop();
         PreviewButton.Content = "▶  Preview";
 
@@ -318,18 +470,28 @@ public partial class MainWindow : Window
         SetBusy(true);
         ProgressBar.IsIndeterminate = false;
         ProgressBar.Value = 0;
-        SetStatus($"Synthesizing speech · {textToSpeak.Length:N0} characters…");
+        SetStatus($"{(_activeEngine == "Edge" ? "Creating online neural speech" : "Creating local speech")} · {textToSpeak.Length:N0} characters…");
         App.Log.Info($"Speech synthesis started: {destination}");
 
         try
         {
-            var voiceName = (VoiceBox.SelectedItem as LocalVoice)?.Name ?? string.Empty;
+            var voiceName = _activeEngine == "Edge"
+                ? (VoiceBox.SelectedItem as OnlineVoice)?.ShortName ?? string.Empty
+                : (VoiceBox.SelectedItem as LocalVoice)?.Name ?? string.Empty;
             var rate = (int)Math.Round(RateSlider.Value);
             var volume = (int)Math.Round(VolumeSlider.Value);
             var progress = new Progress<double>(value => ProgressBar.Value = value * 100d);
 
-            await _speechService.SynthesizeToFileAsync(
-                textToSpeak, voiceName, format, destination, rate, volume, progress, ct);
+            if (_activeEngine == "Edge")
+            {
+                await _onlineSpeechService.SynthesizeToFileAsync(
+                    textToSpeak, voiceName, format, destination, rate, volume, progress, ct);
+            }
+            else
+            {
+                await _speechService.SynthesizeToFileAsync(
+                    textToSpeak, voiceName, format, destination, rate, volume, progress, ct);
+            }
 
             _lastOutputPath = destination;
             PreviewButton.IsEnabled = true;
@@ -511,6 +673,12 @@ public partial class MainWindow : Window
     private void UpdateVoiceHint()
     {
         if (VoiceHintText is null) return;
+        if (_activeEngine == "Edge")
+        {
+            VoiceHintText.Text = "Neural audio is generated online. Only the text in the editor is sent after you approve it.";
+            return;
+        }
+
         var ocr = OcrLanguageBox.SelectedItem as OcrLanguage;
         var voices = VoiceBox.ItemsSource as IReadOnlyList<LocalVoice>;
         if (ocr is not null && voices is not null && voices.Count > 0)
@@ -532,8 +700,8 @@ public partial class MainWindow : Window
         CopyTextButton.IsEnabled = hasText;
         SaveTextButton.IsEnabled = hasText;
         TextMetricsText.Text = hasText
-            ? $" · {text.Length:N0} chars · {TextChunker.CountWords(text):N0} words"
-            : " · Ready for text or file";
+            ? $"{text.Length:N0} chars · {TextChunker.CountWords(text):N0} words"
+            : "Ready for text or file";
     }
 
     private void SaveSettings()
@@ -544,7 +712,8 @@ public partial class MainWindow : Window
         _settings.SaveNextToSource = SameFolderCheckBox.IsChecked == true;
         var formatItem = FormatBox.SelectedItem as ComboBoxItem;
         _settings.Format = Enum.Parse<AudioOutputFormat>(formatItem?.Tag?.ToString() ?? "Mp3");
-        _settings.VoiceName = (VoiceBox.SelectedItem as LocalVoice)?.Name;
+        _settings.SpeechEngine = _activeEngine;
+        SaveCurrentVoice(_activeEngine);
         _settings.OcrLanguage = (OcrLanguageBox.SelectedItem as OcrLanguage)?.Code ?? "eng";
         _settings.SpeechRate = (int)Math.Round(RateSlider.Value);
         _settings.SpeechVolume = (int)Math.Round(VolumeSlider.Value);
@@ -564,7 +733,9 @@ public partial class MainWindow : Window
         FileNameBox.IsEnabled = !busy;
         OutputFolderBox.IsEnabled = !busy;
         SameFolderCheckBox.IsEnabled = !busy;
+        SpeechEngineBox.IsEnabled = !busy;
         VoiceBox.IsEnabled = !busy;
+        RetryOnlineButton.IsEnabled = !busy;
         OcrLanguageBox.IsEnabled = !busy;
         FormatBox.IsEnabled = !busy;
         RateSlider.IsEnabled = !busy;

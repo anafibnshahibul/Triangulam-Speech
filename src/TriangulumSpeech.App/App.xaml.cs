@@ -1,5 +1,7 @@
 using System.IO;
+using Microsoft.Win32;
 using System.Windows;
+using System.Windows.Media;
 using TriangulumSpeech.Services;
 
 namespace TriangulumSpeech;
@@ -14,6 +16,8 @@ public partial class App : Application
     {
         // Touch Log immediately so startup and any early issues are always recorded.
         Log.Info($"Startup args count={e.Args.Length}");
+        ApplySystemTheme();
+        SystemEvents.UserPreferenceChanged += SystemEvents_UserPreferenceChanged;
 
         var initialPath = NormalizeArgumentPath(e.Args.FirstOrDefault());
 
@@ -60,7 +64,75 @@ public partial class App : Application
 
     private void Application_Exit(object sender, ExitEventArgs e)
     {
+        SystemEvents.UserPreferenceChanged -= SystemEvents_UserPreferenceChanged;
         _singleInstance?.Dispose();
         Log.Dispose();
+    }
+
+    private void SystemEvents_UserPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category is not (UserPreferenceCategory.Color or UserPreferenceCategory.General)) return;
+        if (!Dispatcher.HasShutdownStarted)
+            Dispatcher.BeginInvoke(ApplySystemTheme);
+    }
+
+    private static void ApplySystemTheme()
+    {
+        var useLightTheme = true;
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            if (key?.GetValue("AppsUseLightTheme") is int value)
+                useLightTheme = value != 0;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Could not read the Windows app theme setting; using light theme.", ex);
+        }
+
+        var palette = useLightTheme
+            ? new Dictionary<string, string>
+            {
+                ["SurfaceBrush"] = "#FFF3F6FC",
+                ["CardBrush"] = "#FFFFFFFF",
+                ["InputBrush"] = "#FFF8FAFD",
+                ["BorderBrushDefault"] = "#FFDDE4EF",
+                ["MutedBrush"] = "#FF68768D",
+                ["AccentBrush"] = "#FF5559C7",
+                ["AccentSoftBrush"] = "#FFEDEEFF",
+                ["AccentTextBrush"] = "#FFFFFFFF",
+                ["MainTextBrush"] = "#FF1B2638",
+                ["DefaultButtonBrush"] = "#FFE9EDF5",
+                ["DefaultButtonTextBrush"] = "#FF27344A",
+                ["FooterBrush"] = "#FFFFFFFF",
+                ["PopupBrush"] = "#FFFFFFFF",
+                ["HoverBrush"] = "#FFE8ECF5",
+                ["SelectedItemBrush"] = "#FFDEDEFF"
+            }
+            : new Dictionary<string, string>
+            {
+                ["SurfaceBrush"] = "#FF111827",
+                ["CardBrush"] = "#FF1B2638",
+                ["InputBrush"] = "#FF111A29",
+                ["BorderBrushDefault"] = "#FF354259",
+                ["MutedBrush"] = "#FF91A0B7",
+                ["AccentBrush"] = "#FF8B7CFF",
+                ["AccentSoftBrush"] = "#FF292448",
+                ["AccentTextBrush"] = "#FF111225",
+                ["MainTextBrush"] = "#FFF2F5FB",
+                ["DefaultButtonBrush"] = "#FF2E3A50",
+                ["DefaultButtonTextBrush"] = "#FFF7F6FF",
+                ["FooterBrush"] = "#FF151E2E",
+                ["PopupBrush"] = "#FF172133",
+                ["HoverBrush"] = "#FF2A364F",
+                ["SelectedItemBrush"] = "#FF38306E"
+            };
+
+        foreach (var (key, value) in palette)
+        {
+            var color = (Color)ColorConverter.ConvertFromString(value);
+            Current.Resources[key] = new SolidColorBrush(color);
+        }
     }
 }

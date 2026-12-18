@@ -8,7 +8,10 @@ public sealed class AppSettings
     public string OutputFolder { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
     public bool SaveNextToSource { get; set; }
     public AudioOutputFormat Format { get; set; } = AudioOutputFormat.Mp3;
+    public string SpeechEngine { get; set; } = "Sapi";
     public string? VoiceName { get; set; }
+    public string? EdgeVoiceName { get; set; }
+    public bool EdgeTextConsent { get; set; }
     public string OcrLanguage { get; set; } = "eng";
     public int SpeechRate { get; set; }
     public int SpeechVolume { get; set; } = 100;
@@ -31,6 +34,8 @@ public sealed class AppSettings
                 loaded.OutputFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyMusic);
             if (string.IsNullOrWhiteSpace(loaded.OcrLanguage))
                 loaded.OcrLanguage = "eng";
+            if (!string.Equals(loaded.SpeechEngine, "Edge", StringComparison.OrdinalIgnoreCase))
+                loaded.SpeechEngine = "Sapi";
             loaded.SpeechRate = Math.Clamp(loaded.SpeechRate, -10, 10);
             loaded.SpeechVolume = Math.Clamp(loaded.SpeechVolume, 10, 100);
             return loaded;

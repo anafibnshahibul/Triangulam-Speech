@@ -100,7 +100,7 @@ public:
     // IExplorerCommand
     IFACEMETHODIMP GetTitle(IShellItemArray*, LPWSTR* ppszName) override
     {
-        return SHStrDupW(L"Convert to Speech (Offline)", ppszName);
+        return SHStrDupW(L"Convert to Speech", ppszName);
     }
 
     IFACEMETHODIMP GetIcon(IShellItemArray*, LPWSTR* ppszIcon) override
@@ -117,7 +117,7 @@ public:
 
     IFACEMETHODIMP GetToolTip(IShellItemArray*, LPWSTR* ppszInfotip) override
     {
-        return SHStrDupW(L"Extract text and create offline speech audio with Triangulum Speech", ppszInfotip);
+        return SHStrDupW(L"Extract text and create speech audio with Triangulum Speech", ppszInfotip);
     }
 
     IFACEMETHODIMP GetCanonicalName(GUID* pguidCommandName) override

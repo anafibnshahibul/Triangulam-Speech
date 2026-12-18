@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $resolved = (Resolve-Path -LiteralPath $AppPath -ErrorAction Stop).Path
 $extensions = @('.txt', '.md', '.log', '.csv', '.pdf', '.docx', '.jpg', '.jpeg', '.png', '.bmp', '.webp', '.tif', '.tiff')
 $verbName = 'TriangulumSpeech.ConvertToSpeech'
-$menuText = 'Convert to Speech (Offline)'
+$menuText = 'Convert to Speech'
 $commandLine = '"{0}" "%1"' -f $resolved
 
 foreach ($extension in $extensions) {

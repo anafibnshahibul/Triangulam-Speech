@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 [CmdletBinding()]
 param(
-    [string] $CertificatePath = (Join-Path $PSScriptRoot '..\TriangulumSpeech-1.0.0-Dev.cer')
+    [string] $CertificatePath = (Join-Path $PSScriptRoot '..\TriangulumSpeech-1.1.0.0-Dev.cer')
 )
 $ErrorActionPreference = 'Stop'
 $resolved = (Resolve-Path -LiteralPath $CertificatePath -ErrorAction Stop).Path
