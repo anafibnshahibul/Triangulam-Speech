@@ -1,0 +1,205 @@
+<Window x:Class="TriangulumSpeech.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Triangulum Speech" Height="820" Width="680" MinHeight="640" MinWidth="540"
+        Icon="Assets/app.ico"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource SurfaceBrush}"
+        Foreground="#FFF2F5FB" FontFamily="Segoe UI" AllowDrop="True"
+        DragOver="Window_DragOver" Drop="Window_Drop">
+    <Window.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="SmallActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#FF111225" />
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#FFA094FF" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="#FF7362EE" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="24,20,24,14">
+                <DockPanel Margin="0,0,0,16">
+                    <Border Width="44" Height="44" CornerRadius="13" Background="#FF292448" BorderBrush="#FF534899" BorderThickness="1" Margin="0,0,13,0">
+                        <TextBlock Text="✦" FontSize="24" Foreground="#FFB5A9FF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Triangulum Speech" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="Offline document &amp; image speech studio · v1.0.0 · by Anaf Ibn Shahibul" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Source File -->
+                <Border Padding="14" CornerRadius="12" Background="{StaticResource CardBrush}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="SOURCE FILE" Style="{StaticResource FieldLabel}" />
+                        <DockPanel>
+                            <Button x:Name="ChooseFileButton" DockPanel.Dock="Right" Content="Choose file" Margin="10,0,0,0" Click="ChooseFile_Click" />
+                            <TextBox x:Name="SourcePathBox" Height="38" IsReadOnly="True" VerticalContentAlignment="Center"
+                                     ToolTip="Drop a supported file anywhere on this window or click Choose file." />
+                        </DockPanel>
+                        <TextBlock Text="TXT · MD · LOG · CSV · PDF (searchable &amp; scanned) · DOCX · JPG · PNG · BMP · WEBP · TIFF"
+                                   Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,7,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Extracted Text Preview / Editor -->
+                <Border Padding="14" CornerRadius="12" Background="{StaticResource CardBrush}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,6">
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                <Button x:Name="ExtractButton" Content="Extract text" Style="{StaticResource SmallActionButton}" Margin="0,0,6,0" Click="ExtractText_Click" IsEnabled="False" />
+                                <Button x:Name="CopyTextButton" Content="Copy" Style="{StaticResource SmallActionButton}" Margin="0,0,6,0" Click="CopyText_Click" IsEnabled="False" />
+                                <Button x:Name="SaveTextButton" Content="Save .txt" Style="{StaticResource SmallActionButton}" Click="SaveText_Click" IsEnabled="False" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="EXTRACTED TEXT" Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center" />
+                                <TextBlock x:Name="TextMetricsText" Text=" · Ready for text or file" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBox x:Name="ExtractedTextBox"
+                                 Height="135"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 VerticalContentAlignment="Top"
+                                 Padding="10,8"
+                                 FontSize="12.5"
+                                 TextChanged="ExtractedTextBox_TextChanged"
+                                 ToolTip="Extracted text appears here. You can edit it or type/paste text directly before creating audio." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Output Name & Format -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="140" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="AUDIO FILE NAME" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="FileNameBox" Height="38" VerticalContentAlignment="Center" Text="speech" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="FORMAT" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="FormatBox" Height="38" SelectedIndex="0" VerticalContentAlignment="Center" SelectionChanged="SettingsControl_Changed">
+                            <ComboBoxItem Content="MP3" Tag="Mp3" />
+                            <ComboBoxItem Content="WAV" Tag="Wav" />
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Save Location -->
+                <StackPanel Margin="0,0,0,12">
+                    <DockPanel Margin="0,0,0,6">
+                        <CheckBox x:Name="SameFolderCheckBox" DockPanel.Dock="Right" Content="Same folder as source file"
+                                  FontSize="11.5" Checked="SameFolderCheckBox_Changed" Unchecked="SameFolderCheckBox_Changed" />
+                        <TextBlock Text="SAVE LOCATION" Style="{StaticResource FieldLabel}" Margin="0" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DockPanel>
+                        <Button x:Name="BrowseFolderButton" DockPanel.Dock="Right" Content="Browse" Margin="10,0,0,0" Click="BrowseFolder_Click" />
+                        <TextBox x:Name="OutputFolderBox" Height="38" VerticalContentAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+
+                <!-- Voice & Speed/Volume -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="VOICE (LOCAL WINDOWS SAPI)" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="VoiceBox" Height="38" VerticalContentAlignment="Center" SelectionChanged="SettingsControl_Changed" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Background="{StaticResource CardBrush}" CornerRadius="10" Padding="12,8">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="6" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0">
+                                <TextBlock x:Name="RateValueText" DockPanel.Dock="Right" Text="Normal (0)" FontSize="11" Foreground="#FFC7C0E8" />
+                                <TextBlock Text="SPEED" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" />
+                            </DockPanel>
+                            <Slider x:Name="RateSlider" Grid.Row="0" Margin="0,15,0,0" Minimum="-6" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True" Value="0" ValueChanged="RateSlider_ValueChanged" />
+                            <DockPanel Grid.Row="2">
+                                <TextBlock x:Name="VolumeValueText" DockPanel.Dock="Right" Text="100%" FontSize="11" Foreground="#FFC7C0E8" />
+                                <TextBlock Text="VOLUME" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" />
+                            </DockPanel>
+                            <Slider x:Name="VolumeSlider" Grid.Row="2" Margin="0,15,0,0" Minimum="20" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="100" ValueChanged="VolumeSlider_ValueChanged" />
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- OCR Language -->
+                <StackPanel Margin="0,0,0,10">
+                    <TextBlock Text="OCR LANGUAGE (IMAGES &amp; SCANNED PDFS)" Style="{StaticResource FieldLabel}" />
+                    <ComboBox x:Name="OcrLanguageBox" Height="38" VerticalContentAlignment="Center" SelectionChanged="OcrLanguageBox_SelectionChanged" />
+                    <TextBlock x:Name="VoiceHintText"
+                               Text="OCR uses local Tesseract .traineddata models; document text stays on this device."
+                               Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Bottom Action Bar -->
+        <Border Grid.Row="1" Background="#FF151E2E" BorderBrush="#FF26334A" BorderThickness="0,1,0,0" Padding="24,12,24,16">
+            <StackPanel>
+                <ProgressBar x:Name="ProgressBar" Height="4" Minimum="0" Maximum="100" Value="0"
+                             Foreground="{StaticResource AccentBrush}" Background="#FF283348" />
+                <DockPanel Margin="0,12,0,0">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <Button x:Name="OpenFolderButton" Content="Open folder" Margin="0,0,8,0" IsEnabled="False" Click="OpenFolder_Click" />
+                        <Button x:Name="PreviewButton" Content="▶  Preview" Margin="0,0,8,0" IsEnabled="False" Click="Preview_Click" />
+                        <Button x:Name="CancelButton" Content="Cancel" Margin="0,0,8,0" Visibility="Collapsed" Click="Cancel_Click" />
+                        <Button x:Name="ConvertButton" Content="Create audio" Style="{StaticResource PrimaryButton}" Click="Convert_Click" />
+                    </StackPanel>
+                    <TextBlock x:Name="StatusText" Text="Choose a file or enter text to begin."
+                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

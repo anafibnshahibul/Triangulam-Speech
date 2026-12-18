@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TriangulumSpeech.App", "src\TriangulumSpeech.App\TriangulumSpeech.App.csproj", "{8A5E4E67-E833-4AC9-9201-4ED79EDDCB65}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TriangulumSpeech.Tests", "tests\TriangulumSpeech.Tests\TriangulumSpeech.Tests.csproj", "{9D2832F0-55B2-4FF0-AB0D-242D47CC8981}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{8A5E4E67-E833-4AC9-9201-4ED79EDDCB65}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A5E4E67-E833-4AC9-9201-4ED79EDDCB65}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A5E4E67-E833-4AC9-9201-4ED79EDDCB65}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A5E4E67-E833-4AC9-9201-4ED79EDDCB65}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9D2832F0-55B2-4FF0-AB0D-242D47CC8981}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9D2832F0-55B2-4FF0-AB0D-242D47CC8981}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9D2832F0-55B2-4FF0-AB0D-242D47CC8981}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9D2832F0-55B2-4FF0-AB0D-242D47CC8981}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
