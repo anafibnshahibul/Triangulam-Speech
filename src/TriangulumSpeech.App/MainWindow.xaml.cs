@@ -1,8 +1,9 @@
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
+using System.Windows.Interop;
 using Microsoft.Win32;
 using TriangulumSpeech.Services;
 
@@ -10,9 +11,8 @@ namespace TriangulumSpeech;
 
 public partial class MainWindow : Window
 {
-    private static readonly Brush MutedBrush = new SolidColorBrush(Color.FromRgb(0x91, 0xA0, 0xB7));
-    private static readonly Brush SuccessBrush = new SolidColorBrush(Color.FromRgb(0x6E, 0xE7, 0xB7));
-    private static readonly Brush WarningBrush = new SolidColorBrush(Color.FromRgb(0xFB, 0xBF, 0x24));
+    private const int DwmwaUseImmersiveDarkMode = 20;
+    private const int DwmwaUseImmersiveDarkModeLegacy = 19;
 
     private readonly PythonTextExtractor _extractor = new();
     private readonly LocalSpeechService _speechService = new();
@@ -36,6 +36,7 @@ public partial class MainWindow : Window
     {
         _isInitializing = true;
         InitializeComponent();
+        SourceInitialized += (_, _) => ApplyTitleBarTheme(App.UseLightTheme);
 
         _settings = AppSettings.Load();
         OutputFolderBox.Text = _settings.OutputFolder;
@@ -107,17 +108,20 @@ public partial class MainWindow : Window
     {
         EngineStatusText.Text = "Checking online voice availability…";
         RetryOnlineButton.IsEnabled = false;
+        InstallOnlineButton.IsEnabled = false;
         try
         {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(9));
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
             var voices = await _onlineSpeechService.GetVoicesAsync(timeout.Token);
             if (voices.Count == 0)
                 throw new InvalidOperationException("No online voices were returned.");
 
             _onlineVoices = voices;
-            OnlineEngineItem.Visibility = Visibility.Visible;
+            OnlineEngineItem.IsEnabled = true;
             EngineStatusText.Text = $"{voices.Count:N0} online neural voices available.";
+            EngineStatusText.SetResourceReference(TextBlock.ForegroundProperty, "SuccessBrush");
             RetryOnlineButton.Visibility = Visibility.Collapsed;
+            InstallOnlineButton.Visibility = Visibility.Collapsed;
 
             if (restoreSavedEngine &&
                 string.Equals(_settings.SpeechEngine, "Edge", StringComparison.OrdinalIgnoreCase))
@@ -127,12 +131,21 @@ public partial class MainWindow : Window
         }
         catch (OperationCanceledException)
         {
-            SetOnlineUnavailable("Online voices could not be checked in time.");
+            SetOnlineUnavailable("Edge voice discovery timed out. Check your connection and try again.");
         }
         catch (Exception ex)
         {
             App.Log.Info($"Online neural voices unavailable: {ex.Message}");
-            SetOnlineUnavailable("Online voices unavailable. Local Windows voices are ready.");
+            var missingPackage = ex.Message.Contains("No module named 'edge_tts'", StringComparison.OrdinalIgnoreCase);
+            var missingPython = ex.Message.Contains("Python", StringComparison.OrdinalIgnoreCase) &&
+                                (ex.Message.Contains("not found", StringComparison.OrdinalIgnoreCase) ||
+                                 ex.Message.Contains("unavailable", StringComparison.OrdinalIgnoreCase));
+            SetOnlineUnavailable(missingPackage
+                ? "Edge TTS is not installed yet. Install it to enable online neural voices."
+                : missingPython
+                    ? "Python is not configured. Set up the local Python backend before using Edge TTS."
+                    : "Could not reach Edge voice service. Check your connection; Windows SAPI remains available.",
+                requiresSetup: missingPackage);
             if (string.Equals(_activeEngine, "Edge", StringComparison.OrdinalIgnoreCase))
             {
                 SetActiveEngine("Sapi");
@@ -143,20 +156,114 @@ public partial class MainWindow : Window
         finally
         {
             RetryOnlineButton.IsEnabled = true;
+            InstallOnlineButton.IsEnabled = true;
         }
     }
 
-    private void SetOnlineUnavailable(string message)
+    private void SetOnlineUnavailable(string message, bool requiresSetup = false)
     {
         _onlineVoices = Array.Empty<OnlineVoice>();
-        OnlineEngineItem.Visibility = Visibility.Collapsed;
+        OnlineEngineItem.IsEnabled = false;
         EngineStatusText.Text = message;
+        EngineStatusText.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
         RetryOnlineButton.Visibility = Visibility.Visible;
+        InstallOnlineButton.Visibility = requiresSetup ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void RetryOnline_Click(object sender, RoutedEventArgs e)
     {
         _ = CheckOnlineVoicesAsync();
+    }
+
+    private async void InstallOnline_Click(object sender, RoutedEventArgs e)
+    {
+        var scriptPath = Path.Combine(AppContext.BaseDirectory, "backend", "Setup-OnlineSpeech.ps1");
+        if (!File.Exists(scriptPath))
+        {
+            ShowError("The Edge TTS setup component is missing. Repair or reinstall Triangulum Speech.");
+            return;
+        }
+
+        string basePython;
+        try
+        {
+            basePython = PythonTextExtractor.ResolvePythonPathForVenvSetup();
+        }
+        catch (Exception ex)
+        {
+            App.Log.Error("Could not find Python for Edge TTS setup", ex);
+            ShowError("Python is required to install Edge TTS. Set up the local Python backend first, then try again.");
+            return;
+        }
+
+        var targetPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "TriangulumSpeech", "online-venv");
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = "powershell.exe",
+            WorkingDirectory = AppContext.BaseDirectory,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+        foreach (var argument in new[]
+        {
+            "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            "-File", scriptPath, "-BasePythonExe", basePython, "-TargetPath", targetPath
+        })
+        {
+            startInfo.ArgumentList.Add(argument);
+        }
+
+        InstallOnlineButton.IsEnabled = false;
+        RetryOnlineButton.IsEnabled = false;
+        ProgressBar.IsIndeterminate = true;
+        EngineStatusText.Text = "Installing Edge TTS for this Windows user…";
+        EngineStatusText.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
+        SetStatus("Installing online voice support. Local SAPI remains available.");
+
+        try
+        {
+            using var process = new Process { StartInfo = startInfo };
+            if (!process.Start())
+                throw new InvalidOperationException("Could not start the Edge TTS setup process.");
+
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            var errorTask = process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            var output = await outputTask;
+            var error = await errorTask;
+
+            if (process.ExitCode != 0)
+            {
+                var details = string.Join(Environment.NewLine, new[] { error.Trim(), output.Trim() }
+                    .Where(value => !string.IsNullOrWhiteSpace(value)));
+                throw new InvalidOperationException(string.IsNullOrWhiteSpace(details)
+                    ? "Edge TTS setup failed. Check your internet connection and Python installation."
+                    : details);
+            }
+
+            App.Log.Info("Per-user Edge TTS setup completed.");
+            SetStatus("Edge TTS installed. Checking online voices…", isSuccess: true);
+            await CheckOnlineVoicesAsync(restoreSavedEngine: true);
+        }
+        catch (Exception ex)
+        {
+            App.Log.Error("Edge TTS setup failed", ex);
+            EngineStatusText.Text = "Edge TTS setup failed. Check internet access and try again.";
+            EngineStatusText.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
+            InstallOnlineButton.Visibility = Visibility.Visible;
+            RetryOnlineButton.Visibility = Visibility.Visible;
+            ShowError(ex.Message);
+        }
+        finally
+        {
+            ProgressBar.IsIndeterminate = false;
+            InstallOnlineButton.IsEnabled = true;
+            RetryOnlineButton.IsEnabled = true;
+        }
     }
 
     private void SpeechEngine_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -736,6 +843,7 @@ public partial class MainWindow : Window
         SpeechEngineBox.IsEnabled = !busy;
         VoiceBox.IsEnabled = !busy;
         RetryOnlineButton.IsEnabled = !busy;
+        InstallOnlineButton.IsEnabled = !busy;
         OcrLanguageBox.IsEnabled = !busy;
         FormatBox.IsEnabled = !busy;
         RateSlider.IsEnabled = !busy;
@@ -745,8 +853,28 @@ public partial class MainWindow : Window
     private void SetStatus(string message, bool isSuccess = false, bool isWarning = false)
     {
         StatusText.Text = message;
-        StatusText.Foreground = isSuccess ? SuccessBrush : isWarning ? WarningBrush : MutedBrush;
+        var resourceKey = isSuccess ? "SuccessBrush" : isWarning ? "WarningBrush" : "MutedBrush";
+        StatusText.SetResourceReference(TextBlock.ForegroundProperty, resourceKey);
     }
+
+    public void ApplyTitleBarTheme(bool useLightTheme)
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero) return;
+
+        var useDarkMode = useLightTheme ? 0 : 1;
+        var result = DwmSetWindowAttribute(
+            handle, DwmwaUseImmersiveDarkMode, ref useDarkMode, sizeof(int));
+        if (result != 0)
+        {
+            _ = DwmSetWindowAttribute(
+                handle, DwmwaUseImmersiveDarkModeLegacy, ref useDarkMode, sizeof(int));
+        }
+    }
+
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(
+        IntPtr hwnd, int attribute, ref int attributeValue, int attributeSize);
 
     private static string SanitizeAudioBaseName(string? name)
     {

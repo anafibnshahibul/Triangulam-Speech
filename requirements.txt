@@ -2,4 +2,3 @@ PyMuPDF==1.28.2
 python-docx==1.2.0
 pytesseract==0.3.13
 Pillow==13.0.0
-edge-tts==7.4.2

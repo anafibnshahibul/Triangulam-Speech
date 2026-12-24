@@ -134,7 +134,7 @@ public sealed class OnlineSpeechService
 
         var startInfo = new ProcessStartInfo
         {
-            FileName = PythonTextExtractor.ResolvePythonPath(),
+            FileName = PythonTextExtractor.ResolvePythonPathForOnlineSpeech(),
             WorkingDirectory = AppContext.BaseDirectory,
             UseShellExecute = false,
             RedirectStandardInput = inputJson is not null,

@@ -8,10 +8,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TriangulumSpeech</RootNamespace>
     <AssemblyName>TriangulumSpeech</AssemblyName>
-    <Version>1.1.0.0</Version>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
-    <InformationalVersion>1.1.0.0</InformationalVersion>
+    <Version>1.1.0.1</Version>
+    <AssemblyVersion>1.1.0.1</AssemblyVersion>
+    <FileVersion>1.1.0.1</FileVersion>
+    <InformationalVersion>1.1.0.1</InformationalVersion>
     <Authors>Anaf Ibn Shahibul</Authors>
     <Company>Anaf Ibn Shahibul</Company>
     <Product>Triangulum Speech</Product>
@@ -30,6 +30,10 @@
     <Content Include="..\..\backend\extract_text.py" Link="backend\extract_text.py"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\backend\edge_tts_backend.py" Link="backend\edge_tts_backend.py"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\backend\Setup-OnlineSpeech.ps1" Link="backend\Setup-OnlineSpeech.ps1"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\backend\requirements-edge.txt" Link="backend\requirements-edge.txt"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

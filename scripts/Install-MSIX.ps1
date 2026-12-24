@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [string] $PackagePath = (Join-Path $PSScriptRoot '..\TriangulumSpeech-1.1.0.0.msix'),
-    [string] $DevelopmentCertificate = (Join-Path $PSScriptRoot '..\TriangulumSpeech-1.1.0.0-Dev.cer'),
+    [string] $PackagePath = (Join-Path $PSScriptRoot '..\TriangulumSpeech-1.1.0.1.msix'),
+    [string] $DevelopmentCertificate = (Join-Path $PSScriptRoot '..\TriangulumSpeech-1.1.0.1-Dev.cer'),
     [string] $InstallDrive
 )
 $ErrorActionPreference = 'Stop'
@@ -50,6 +50,6 @@ try {
 catch {
     throw "MSIX installation failed. Confirm the publisher identity matches and that Windows allows sideloading. Details: $($_.Exception.Message)"
 }
-Write-Host 'Triangulum Speech 1.1.0.0 by Anaf Ibn Shahibul installed for the current Windows user.'
+Write-Host 'Triangulum Speech 1.1.0.1 by Anaf Ibn Shahibul installed for the current Windows user.'
 Write-Host 'Then run scripts\Register-Packaged-ContextMenu.ps1 to add the Explorer verb.'
 Write-Host 'MSIX content is installed in WindowsApps on the selected volume; Windows does not support choosing an arbitrary folder.'

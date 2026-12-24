@@ -9,6 +9,7 @@ namespace TriangulumSpeech;
 public partial class App : Application
 {
     public static AppLog Log { get; } = new();
+    public static bool UseLightTheme { get; private set; } = true;
     private SingleInstanceBridge? _singleInstance;
     private MainWindow? _mainWindow;
 
@@ -108,7 +109,10 @@ public partial class App : Application
                 ["FooterBrush"] = "#FFFFFFFF",
                 ["PopupBrush"] = "#FFFFFFFF",
                 ["HoverBrush"] = "#FFE8ECF5",
-                ["SelectedItemBrush"] = "#FFDEDEFF"
+                ["SelectedItemBrush"] = "#FFDEDEFF",
+                ["FocusBrush"] = "#FF5559C7",
+                ["SuccessBrush"] = "#FF16734A",
+                ["WarningBrush"] = "#FF9A5B00"
             }
             : new Dictionary<string, string>
             {
@@ -126,13 +130,23 @@ public partial class App : Application
                 ["FooterBrush"] = "#FF151E2E",
                 ["PopupBrush"] = "#FF172133",
                 ["HoverBrush"] = "#FF2A364F",
-                ["SelectedItemBrush"] = "#FF38306E"
+                ["SelectedItemBrush"] = "#FF38306E",
+                ["FocusBrush"] = "#FFAAA0FF",
+                ["SuccessBrush"] = "#FF6EE7B7",
+                ["WarningBrush"] = "#FFFBBF24"
             };
 
         foreach (var (key, value) in palette)
         {
             var color = (Color)ColorConverter.ConvertFromString(value);
             Current.Resources[key] = new SolidColorBrush(color);
+        }
+
+        UseLightTheme = useLightTheme;
+        foreach (Window window in Current.Windows)
+        {
+            if (window is MainWindow mainWindow)
+                mainWindow.ApplyTitleBarTheme(useLightTheme);
         }
     }
 }

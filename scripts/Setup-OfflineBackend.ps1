@@ -77,13 +77,13 @@ $pythonDll = Get-ChildItem $pythonRuntime -Filter 'python*.dll' | Where-Object N
 if (-not $pythonDll) { throw 'The Python runtime DLL was not found.' }
 $pthFile = Join-Path $pythonRuntime ($pythonDll.BaseName + '._pth')
 [System.IO.File]::WriteAllLines($pthFile, @('Lib', 'DLLs', 'Lib\site-packages', 'import site'))
-& (Join-Path $pythonRuntime 'python.exe') -c 'import edge_tts, pymupdf, docx, pytesseract, PIL; print(1)'
+& (Join-Path $pythonRuntime 'python.exe') -c 'import pymupdf, docx, pytesseract, PIL; print(1)'
 if ($LASTEXITCODE -ne 0) { throw 'The relocatable Python runtime failed import verification.' }
 
 $env:TRIANGULUM_PYTHON_EXE = $python
 $env:TRIANGULUM_TESSERACT_EXE = Join-Path $tesseractHome 'tesseract.exe'
 $env:TESSDATA_PREFIX = $dataDir
-& $python -c 'import edge_tts, pymupdf, docx, pytesseract, PIL; print(1)'
+& $python -c 'import pymupdf, docx, pytesseract, PIL; print(1)'
 if ($LASTEXITCODE -ne 0) { throw 'Python dependency verification failed.' }
 Write-Host 'Python extraction modules: OK'
 & $env:TRIANGULUM_TESSERACT_EXE --tessdata-dir $dataDir --list-langs
@@ -91,4 +91,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Tesseract or traineddata verification failed.'
 Write-Host "Offline backend is ready. Development Python: $python"
 Write-Host "Relocatable app Python: $(Join-Path $pythonRuntime 'python.exe')"
 Write-Host "Tesseract: $env:TRIANGULUM_TESSERACT_EXE"
-Write-Host 'Local extraction and SAPI speech work offline. Optional Edge neural voices require internet.'
+Write-Host 'Local extraction and SAPI speech work offline. Optional Edge neural voices are installed separately from the app.'

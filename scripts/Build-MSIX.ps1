@@ -2,7 +2,7 @@
 param(
     [string] $Publisher = 'CN=Anaf Ibn Shahibul',
     [ValidatePattern('^\d+\.\d+\.\d+\.\d+$')]
-    [string] $PackageVersion = '1.1.0.0',
+    [string] $PackageVersion = '1.1.0.1',
     [string] $PublishPath,
     [string] $PackagePath,
     [switch] $CreateDevelopmentCertificate,

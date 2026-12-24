@@ -134,6 +134,48 @@ public sealed class PythonTextExtractor
             "Local Python extraction runtime was not found. Run scripts\\Setup-OfflineBackend.ps1 or set TRIANGULUM_PYTHON_EXE.");
     }
 
+    public static string ResolvePythonPathForOnlineSpeech()
+    {
+        var onlinePython = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "TriangulumSpeech", "online-venv", "Scripts", "python.exe");
+        return File.Exists(onlinePython) ? onlinePython : ResolvePythonPath();
+    }
+
+    public static string ResolvePythonPathForVenvSetup()
+    {
+        var configured = Environment.GetEnvironmentVariable("TRIANGULUM_PYTHON_EXE");
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            if (File.Exists(configured)) return configured;
+            throw new FileNotFoundException($"Configured TRIANGULUM_PYTHON_EXE was not found: {configured}", configured);
+        }
+
+        var candidates = new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "python-env", "Scripts", "python.exe"),
+            @"D:\TriangulumSpeech\venv\Scripts\python.exe"
+        };
+        foreach (var candidate in candidates)
+        {
+            if (File.Exists(candidate)) return candidate;
+        }
+
+        var pathEnv = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        foreach (var dir in pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var trimmed = dir.Trim().Trim('"');
+            if (string.IsNullOrEmpty(trimmed) ||
+                trimmed.Contains(@"Microsoft\WindowsApps", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var candidate = Path.Combine(trimmed, "python.exe");
+            if (IsUsableExecutable(candidate)) return candidate;
+        }
+
+        return ResolvePythonPath();
+    }
+
     public static string? ResolveTesseractPath()
     {
         var configured = Environment.GetEnvironmentVariable("TRIANGULUM_TESSERACT_EXE");

@@ -8,7 +8,7 @@
          xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap uap3 desktop desktop4 desktop5 com rescap">
-  <Identity Name="TriangulumSpeech" Publisher="CN=Anaf Ibn Shahibul" Version="1.1.0.0" ProcessorArchitecture="x64" />
+  <Identity Name="TriangulumSpeech" Publisher="CN=Anaf Ibn Shahibul" Version="1.1.0.1" ProcessorArchitecture="x64" />
   <Properties>
     <DisplayName>Triangulum Speech</DisplayName>
     <PublisherDisplayName>Anaf Ibn Shahibul</PublisherDisplayName>

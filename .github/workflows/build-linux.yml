@@ -1,0 +1,28 @@
+name: Build Debian package
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/TriangulumSpeech.Linux/**'
+      - 'backend/**'
+      - 'scripts/linux/**'
+      - 'requirements.txt'
+      - '.github/workflows/build-linux.yml'
+
+jobs:
+  debian:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Debian packaging dependencies
+        run: sudo apt-get update && sudo apt-get install -y python3 python3-venv tesseract-ocr ffmpeg dpkg-dev
+      - name: Build .deb
+        run: bash scripts/linux/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: triangulum-speech-debian
+          path: .build/*.deb
