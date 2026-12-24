@@ -26,3 +26,4 @@ jobs:
         with:
           name: triangulum-speech-debian
           path: .build/*.deb
+          include-hidden-files: true
