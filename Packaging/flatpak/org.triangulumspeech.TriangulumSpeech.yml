@@ -1,0 +1,27 @@
+app-id: org.triangulumspeech.TriangulumSpeech
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: triangulum-speech
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  - --filesystem=home
+modules:
+  - name: triangulum-speech
+    buildsystem: simple
+    build-commands:
+      - install -d /app/opt/triangulum-speech /app/bin /app/share/applications
+      - cp -a . /app/opt/triangulum-speech/
+      - install -Dm755 triangulum-speech-launcher /app/bin/triangulum-speech
+      - install -Dm644 org.triangulumspeech.TriangulumSpeech.desktop /app/share/applications/org.triangulumspeech.TriangulumSpeech.desktop
+    sources:
+      - type: dir
+        path: ../../.build/flatpak-publish
+      - type: file
+        path: org.triangulumspeech.TriangulumSpeech.desktop
+      - type: file
+        path: triangulum-speech-launcher

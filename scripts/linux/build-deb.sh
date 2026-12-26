@@ -5,11 +5,14 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CONFIGURATION="${CONFIGURATION:-Release}"
 RID="${RID:-linux-x64}"
 VERSION="${VERSION:-1.1.0.1}"
+DPKG_ARCH="${DPKG_ARCH:-${RID/linux-x64/amd64}}"
+DPKG_ARCH="${DPKG_ARCH/linux-arm64/arm64}"
 STAGE="$ROOT/.build/linux-deb-stage"
 PUBLISH="$ROOT/.build/linux-publish"
-PACKAGE="$ROOT/.build/triangulum-speech_${VERSION}_${RID}.deb"
+PACKAGE="$ROOT/dist/triangulum-speech_${VERSION}_${DPKG_ARCH}.deb"
 
 rm -rf "$STAGE" "$PUBLISH" "$PACKAGE"
+mkdir -p "$ROOT/dist"
 dotnet publish "$ROOT/src/TriangulumSpeech.Linux/TriangulumSpeech.Linux.csproj" \
   -c "$CONFIGURATION" -r "$RID" --self-contained true -o "$PUBLISH" \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
@@ -35,7 +38,7 @@ Package: triangulum-speech
 Version: $VERSION
 Section: sound
 Priority: optional
-Architecture: amd64
+Architecture: $DPKG_ARCH
 Maintainer: Triangulum Speech
 Depends: python3, python3-venv, tesseract-ocr, ffmpeg
 Description: Document-to-speech application using Edge TTS

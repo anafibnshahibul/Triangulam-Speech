@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /app/opt/triangulum-speech/triangulum-speech "$@"

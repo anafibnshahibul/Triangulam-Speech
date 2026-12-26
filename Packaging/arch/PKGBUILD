@@ -1,0 +1,31 @@
+pkgname=triangulum-speech
+pkgver=1.1.0.1
+pkgrel=1
+pkgdesc='Document-to-speech application using Edge TTS'
+arch=('x86_64')
+url='https://github.com/anafibnshahibul/Triangulam-Speech'
+license=('MIT')
+depends=('python' 'python-pip' 'tesseract' 'ffmpeg')
+source=()
+sha256sums=()
+
+package() {
+    local publish_dir="$startdir/.build/arch-publish"
+    install -d "$pkgdir/opt/triangulum-speech" "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
+    cp -a "$publish_dir/." "$pkgdir/opt/triangulum-speech/"
+    install -m755 "$startdir/../../scripts/linux/setup-backend.sh" "$pkgdir/opt/triangulum-speech/setup-backend.sh"
+    cat > "$pkgdir/usr/bin/triangulum-speech" <<'LAUNCHER'
+#!/usr/bin/env bash
+exec /opt/triangulum-speech/triangulum-speech "$@"
+LAUNCHER
+    chmod 0755 "$pkgdir/usr/bin/triangulum-speech"
+    cat > "$pkgdir/usr/share/applications/triangulum-speech.desktop" <<'DESKTOP'
+[Desktop Entry]
+Name=Triangulum Speech
+Comment=Convert documents to speech with Edge TTS
+Exec=triangulum-speech
+Terminal=false
+Type=Application
+Categories=AudioVideo;Utility;
+DESKTOP
+}

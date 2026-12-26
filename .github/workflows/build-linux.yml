@@ -8,11 +8,20 @@ on:
       - 'backend/**'
       - 'scripts/linux/**'
       - 'requirements.txt'
+      - 'Packaging/flatpak/**'
+      - 'Packaging/arch/**'
       - '.github/workflows/build-linux.yml'
 
 jobs:
   debian:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - rid: linux-x64
+            arch: amd64
+          - rid: linux-arm64
+            arch: arm64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -21,9 +30,77 @@ jobs:
       - name: Install Debian packaging dependencies
         run: sudo apt-get update && sudo apt-get install -y python3 python3-venv tesseract-ocr ffmpeg dpkg-dev
       - name: Build .deb
+        env:
+          RID: ${{ matrix.rid }}
+          DPKG_ARCH: ${{ matrix.arch }}
         run: bash scripts/linux/build-deb.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: triangulum-speech-debian
-          path: .build/*.deb
+          name: triangulum-speech-debian-${{ matrix.arch }}
+          path: dist/*.deb
           include-hidden-files: true
+
+  appimage:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - rid: linux-x64
+            arch: x86_64
+          - rid: linux-arm64
+            arch: aarch64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Download appimagetool
+        run: curl -L --fail -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.arch }}.AppImage && chmod +x "$RUNNER_TEMP/appimagetool"
+      - name: Build AppImage
+        env:
+          RID: ${{ matrix.rid }}
+          ARCH: ${{ matrix.arch }}
+          APPIMAGETOOL: ${{ runner.temp }}/appimagetool
+        run: bash scripts/linux/build-appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: triangulum-speech-appimage-${{ matrix.arch }}
+          path: dist/*.AppImage
+
+  arch:
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - name: Install build tools
+        run: pacman -Sy --noconfirm git dotnet-sdk base-devel
+      - uses: actions/checkout@v4
+      - name: Build Arch package
+        run: bash scripts/linux/build-arch.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: triangulum-speech-arch
+          path: dist/*.pkg.tar.zst
+
+  flatpak:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Flatpak tools
+        run: sudo apt-get update && sudo apt-get install -y flatpak flatpak-builder
+      - name: Install Flatpak runtime
+        run: |
+          flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak install -y flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+      - name: Publish Linux application
+        run: dotnet publish src/TriangulumSpeech.Linux/TriangulumSpeech.Linux.csproj -c Release -r linux-x64 --self-contained true -o .build/flatpak-publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+      - name: Build Flatpak bundle
+        run: |
+          flatpak-builder --force-clean --repo=.build/flatpak-repo .build/flatpak-build Packaging/flatpak/org.triangulumspeech.TriangulumSpeech.yml
+          flatpak build-bundle .build/flatpak-repo dist/TriangulumSpeech.flatpak org.triangulumspeech.TriangulumSpeech
+      - uses: actions/upload-artifact@v4
+        with:
+          name: triangulum-speech-flatpak
+          path: dist/*.flatpak
