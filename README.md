@@ -3,15 +3,20 @@
 
   # Triangulum Speech
 
-  **Turn documents, images, and typed text into natural audio on Windows.**
+  **Turn documents, images, and typed text into natural audio on Windows and Linux.**
 
   [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)](#requirements)
+  [![Debian](https://img.shields.io/badge/Debian%20%2F%20Ubuntu-.deb-A81D33?logo=debian&logoColor=white)](#debian-and-ubuntu)
   [![.NET](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)](#build-from-source)
-  [![Platform](https://img.shields.io/badge/Architecture-x64-5C2D91)](#requirements)
-  [![Privacy](https://img.shields.io/badge/Privacy-Offline%20%2B%20Consent-2E7D32)](#privacy)
+  [![Architecture](https://img.shields.io/badge/Architecture-x64-5C2D91)](#requirements)
+  [![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing%20%2B%20Online%20TTS-2E7D32)](#privacy)
 
-  <a href="https://github.com/rusty-fusty/Triangulam-Speech/releases/latest">
+  <a href="https://github.com/anafibnshahibul/Triangulam-Speech/releases/latest">
     <img src="https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download the latest Windows release">
+  </a>
+  &nbsp;&nbsp;
+  <a href="#debian-and-ubuntu">
+    <img src="https://img.shields.io/badge/Download%20for%20Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white" alt="Download for Debian and Ubuntu">
   </a>
   &nbsp;&nbsp;
   <a href="#build-from-source">
@@ -23,10 +28,10 @@
 
 ## Why Triangulum Speech?
 
-Triangulum Speech is a native Windows desktop app for converting written content into
-audio. It combines a polished WPF interface with local document extraction and optional
-online neural voices, while keeping file processing on your device unless you explicitly
-consent to Edge voice synthesis.
+Triangulum Speech is a desktop app for converting written content into audio. It has a
+native Windows WPF app and a separate Linux Avalonia app, both using local document
+extraction with optional online neural voices. File processing stays on your device;
+Linux speech synthesis uses Edge TTS online.
 
 ## Highlights
 
@@ -35,10 +40,11 @@ consent to Edge voice synthesis.
 | **Document support** | Import PDF, DOCX, TXT, Markdown, CSV, and LOG files. |
 | **Image OCR** | Extract text from JPG, JPEG, PNG, BMP, WEBP, TIFF, and TIF files. |
 | **Text editor** | Review and edit extracted text before generating audio. |
-| **Voice choice** | Use installed Windows SAPI voices or optional Microsoft Edge neural voices. |
+| **Voice choice** | Use installed Windows SAPI voices or optional Microsoft Edge neural voices. Linux uses Edge neural voices. |
 | **Audio export** | Preview speech and save output as WAV or MP3. |
+| **Linux package** | Install the Debian/Ubuntu x64 `.deb` package from the latest release. |
 | **Explorer integration** | Open supported files directly from the Windows context menu. |
-| **Local-first privacy** | Extraction, OCR, and SAPI synthesis run on your device. |
+| **Local-first privacy** | Extraction and OCR run locally; Linux speech synthesis requires Edge TTS online. |
 
 ## Supported formats
 
@@ -51,9 +57,29 @@ consent to Edge voice synthesis.
 
 ## Installation
 
+### Debian and Ubuntu
+
+The latest release includes a Debian/Ubuntu x64 `.deb` package.
+
+1. Download `triangulum-speech_*_linux-x64.deb` from the [latest release](https://github.com/anafibnshahibul/Triangulam-Speech/releases/latest).
+2. Install it from the directory where you downloaded it:
+
+   ```bash
+   sudo apt install ./triangulum-speech_*_linux-x64.deb
+   ```
+
+3. Set up the Python extraction and Edge TTS backend (internet access is required):
+
+   ```bash
+   /opt/triangulum-speech/setup-backend.sh
+   ```
+
+The Linux app uses online Edge voices and does not include an offline speech engine.
+See [`scripts/linux/README.md`](scripts/linux/README.md) for build instructions.
+
 ### Windows package
 
-1. Open the [latest release](https://github.com/rusty-fusty/Triangulam-Speech/releases/latest).
+1. Open the [latest release](https://github.com/anafibnshahibul/Triangulam-Speech/releases/latest).
 2. Download the `.msix` package and its development certificate, when a certificate is included.
 3. Trust the development certificate only on your own machine, then install the package.
 
@@ -74,10 +100,17 @@ Run as a development machine administrator:
 
 ## Requirements
 
+**Windows**
+
 - Windows 10 version 2004 or later, or Windows 11
 - x64 processor
 - [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) for image-based extraction
 - Internet access only for optional neural voices and setup dependencies
+
+**Debian/Ubuntu**
+
+- x64 system and the Debian package's dependencies (`python3`, `python3-venv`, `tesseract-ocr`, and `ffmpeg`)
+- Internet access to install the Python backend and use Edge neural voices
 
 For source builds, install:
 
@@ -93,7 +126,7 @@ For source builds, install:
 5. Preview the result and adjust speed or volume.
 6. Save the finished audio as WAV or MP3.
 
-To process a file from Explorer, right-click a supported file and choose
+On Windows, process a file from Explorer by right-clicking it and choosing
 **Convert to Speech**.
 
 ## Edge neural voices
@@ -104,17 +137,19 @@ their dependency in a separate per-user environment under
 
 - Installing Edge TTS requires internet access.
 - Voice discovery requires internet access.
-- Before the first synthesis, the app asks for explicit permission.
-- Edited text and voice settings are sent only after consent.
+- On Windows, the app asks for explicit permission before first synthesis; edited text
+  and voice settings are sent only after consent.
+- On Linux, clicking **Create audio** sends the text and selected voice to the online
+  Edge TTS service. Linux has no offline speech engine.
 - Edge TTS is a community client for an online Microsoft Edge endpoint; it is not an
   official Microsoft developer API.
 
-You can revoke future consent in the app. Service availability can vary by region and
-network.
+On Windows, you can revoke future consent in the app. Service availability can vary by
+region and network.
 
 ## Build from source
 
-Run the following commands in Windows PowerShell from the repository root.
+Windows build commands below run in PowerShell from the repository root.
 
 ### 1. Provision the offline backend
 
@@ -150,22 +185,27 @@ Tesseract language data.
 Published files are written to `.build\publish`. The MSIX build stages files under
 `.build\msix-stage` and creates a development package in the repository root.
 
+For Debian/Ubuntu builds, see [`scripts/linux/README.md`](scripts/linux/README.md).
+
 ## Project structure
 
 | Path | Purpose |
 |:--|:--|
 | [`src/TriangulumSpeech.App/`](src/TriangulumSpeech.App/) | WPF UI, speech services, and application assets |
+| [`src/TriangulumSpeech.Linux/`](src/TriangulumSpeech.Linux/) | Avalonia-based Linux desktop app |
 | [`src/TriangulumShellExt/`](src/TriangulumShellExt/) | Native Windows Explorer context-menu integration |
 | [`backend/`](backend/) | Python document extraction and Edge TTS adapter |
 | [`tests/TriangulumSpeech.Tests/`](tests/TriangulumSpeech.Tests/) | C# xUnit tests |
-| [`scripts/`](scripts/) | Setup, build, packaging, install, and context-menu helpers |
+| [`scripts/`](scripts/) | Setup, Windows build/install, and Linux packaging helpers |
 | [`Packaging/`](Packaging/) | MSIX package manifest |
 
 ## Privacy
 
-- File reading, text extraction, OCR, and SAPI synthesis stay local.
+- File reading, text extraction, OCR, and Windows SAPI synthesis stay local.
 - Edge voice discovery contacts the online voice service.
-- Edge synthesis sends the edited text and voice settings only after consent.
+- Windows Edge synthesis sends edited text and voice settings only after consent.
+- Linux sends text to Edge TTS when synthesis is requested and does not provide an
+  offline voice engine.
 - Private signing keys and local runtime/model downloads are not committed.
 - Do not distribute private signing credentials.
 
