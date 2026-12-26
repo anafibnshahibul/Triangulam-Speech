@@ -13,7 +13,7 @@ package() {
     local publish_dir="$startdir/.build/arch-publish"
     install -d "$pkgdir/opt/triangulum-speech" "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
     cp -a "$publish_dir/." "$pkgdir/opt/triangulum-speech/"
-    install -m755 "$startdir/../../scripts/linux/setup-backend.sh" "$pkgdir/opt/triangulum-speech/setup-backend.sh"
+    install -m755 "$publish_dir/setup-backend.sh" "$pkgdir/opt/triangulum-speech/setup-backend.sh"
     cat > "$pkgdir/usr/bin/triangulum-speech" <<'LAUNCHER'
 #!/usr/bin/env bash
 exec /opt/triangulum-speech/triangulum-speech "$@"
