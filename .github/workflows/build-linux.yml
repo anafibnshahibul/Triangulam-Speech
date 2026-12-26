@@ -105,7 +105,7 @@ jobs:
         run: |
           mkdir -p dist .build
           flatpak-builder --force-clean --repo=.build/flatpak-repo .build/flatpak-build Packaging/flatpak/org.triangulumspeech.TriangulumSpeech.yml
-          flatpak build-bundle .build/flatpak-repo dist/TriangulumSpeech.flatpak org.triangulumspeech.TriangulumSpeech
+          flatpak build-bundle .build/flatpak-repo dist/TriangulumSpeech-1.1.0.2.flatpak org.triangulumspeech.TriangulumSpeech
       - uses: actions/upload-artifact@v4
         with:
           name: triangulum-speech-flatpak
