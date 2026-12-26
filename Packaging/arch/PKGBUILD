@@ -10,7 +10,7 @@ source=()
 sha256sums=()
 
 package() {
-    local publish_dir="$startdir/.build/arch-publish"
+    local publish_dir="$startdir/arch-publish"
     install -d "$pkgdir/opt/triangulum-speech" "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
     cp -a "$publish_dir/." "$pkgdir/opt/triangulum-speech/"
     install -m755 "$publish_dir/setup-backend.sh" "$pkgdir/opt/triangulum-speech/setup-backend.sh"
