@@ -1,0 +1,51 @@
+name: Build Windows MSIX
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/TriangulumSpeech.App/**'
+      - 'src/TriangulumShellExt/**'
+      - 'Packaging/Package.appxmanifest'
+      - 'scripts/Build.ps1'
+      - 'scripts/Build-MSIX.ps1'
+      - 'TriangulumSpeech.sln'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  msix:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Load MSVC build tools
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build signed development MSIX
+        shell: pwsh
+        run: .\scripts\Build-MSIX.ps1 -PackageVersion '1.1.0.1' -CreateDevelopmentCertificate -Force
+
+      - name: Upload Windows MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: triangulum-speech-windows-msix
+          if-no-files-found: error
+          path: |
+            TriangulumSpeech-1.1.0.1.msix
+            TriangulumSpeech-1.1.0.1-Dev.cer
+
+      - name: Upload Windows published files
+        uses: actions/upload-artifact@v4
+        with:
+          name: triangulum-speech-windows-publish
+          if-no-files-found: error
+          path: .build/publish/**
