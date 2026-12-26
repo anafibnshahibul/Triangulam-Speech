@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>TriangulumSpeech.Linux</RootNamespace>
     <AssemblyName>triangulum-speech</AssemblyName>
-    <Version>1.1.0.1</Version>
+    <Version>1.1.0.2</Version>
     <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
   </PropertyGroup>
   <ItemGroup>

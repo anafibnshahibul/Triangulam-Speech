@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CONFIGURATION="${CONFIGURATION:-Release}"
 RID="${RID:-linux-x64}"
-VERSION="${VERSION:-1.1.0.1}"
+VERSION="${VERSION:-1.1.0.2}"
 DPKG_ARCH="${DPKG_ARCH:-${RID/linux-x64/amd64}}"
 DPKG_ARCH="${DPKG_ARCH/linux-arm64/arm64}"
 STAGE="$ROOT/.build/linux-deb-stage"

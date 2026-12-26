@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 RID="${RID:-linux-x64}"
 ARCH="${ARCH:-x86_64}"
-VERSION="${VERSION:-1.1.0.1}"
+VERSION="${VERSION:-1.1.0.2}"
 APPIMAGETOOL="${APPIMAGETOOL:-appimagetool}"
 PUBLISH="$ROOT/.build/appimage-publish-$ARCH"
 APPDIR="$ROOT/.build/TriangulumSpeech.AppDir-$ARCH"

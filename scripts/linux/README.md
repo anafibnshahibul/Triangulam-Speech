@@ -5,7 +5,7 @@ Run these commands on Debian or Ubuntu from the repository root:
 ```bash
 sudo apt install dotnet-sdk-8.0 python3 python3-venv tesseract-ocr ffmpeg dpkg-dev
 ./scripts/linux/build-deb.sh
-sudo apt install ./.build/triangulum-speech_1.1.0.1_linux-x64.deb
+sudo apt install ./dist/triangulum-speech_1.1.0.2_amd64.deb
 ```
 
 After installation, prepare the Python extraction and Edge TTS environment:

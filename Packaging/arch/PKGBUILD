@@ -1,5 +1,5 @@
 pkgname=triangulum-speech
-pkgver=1.1.0.1
+pkgver=1.1.0.2
 pkgrel=1
 pkgdesc='Document-to-speech application using Edge TTS'
 arch=('x86_64')
@@ -10,7 +10,7 @@ source=()
 sha256sums=()
 
 package() {
-    local publish_dir="$startdir/arch-publish"
+    local publish_dir="$srcdir/../arch-publish"
     install -d "$pkgdir/opt/triangulum-speech" "$pkgdir/usr/bin" "$pkgdir/usr/share/applications"
     cp -a "$publish_dir/." "$pkgdir/opt/triangulum-speech/"
     install -m755 "$publish_dir/setup-backend.sh" "$pkgdir/opt/triangulum-speech/setup-backend.sh"
