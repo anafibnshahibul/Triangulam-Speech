@@ -30,6 +30,7 @@ Terminal=false
 Type=Application
 Categories=AudioVideo;Utility;
 DESKTOP
+cp "$APPDIR/usr/share/applications/triangulum-speech.desktop" "$APPDIR/triangulum-speech.desktop"
 chmod 0755 "$APPDIR/AppRun"
 APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" "$APPDIR" "$OUTPUT"
 echo "Created $OUTPUT"

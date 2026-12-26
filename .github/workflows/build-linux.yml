@@ -80,7 +80,7 @@ jobs:
         run: |
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
-          su builder -c "bash scripts/linux/build-arch.sh"
+          su - builder -c "cd '$GITHUB_WORKSPACE' && bash scripts/linux/build-arch.sh"
       - uses: actions/upload-artifact@v4
         with:
           name: triangulum-speech-arch
@@ -103,6 +103,7 @@ jobs:
         run: dotnet publish src/TriangulumSpeech.Linux/TriangulumSpeech.Linux.csproj -c Release -r linux-x64 --self-contained true -o .build/flatpak-publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
       - name: Build Flatpak bundle
         run: |
+          mkdir -p dist .build
           flatpak-builder --force-clean --repo=.build/flatpak-repo .build/flatpak-build Packaging/flatpak/org.triangulumspeech.TriangulumSpeech.yml
           flatpak build-bundle .build/flatpak-repo dist/TriangulumSpeech.flatpak org.triangulumspeech.TriangulumSpeech
       - uses: actions/upload-artifact@v4
