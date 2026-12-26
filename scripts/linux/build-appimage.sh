@@ -31,5 +31,5 @@ Type=Application
 Categories=AudioVideo;Utility;
 DESKTOP
 chmod 0755 "$APPDIR/AppRun"
-"$APPIMAGETOOL" "$APPDIR" "$OUTPUT"
+APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" "$APPDIR" "$OUTPUT"
 echo "Created $OUTPUT"
