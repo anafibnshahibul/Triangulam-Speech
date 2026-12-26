@@ -30,9 +30,33 @@ jobs:
       - name: Load MSVC build tools
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Build signed development MSIX
+      - name: Build Windows MSIX
         shell: pwsh
-        run: .\scripts\Build-MSIX.ps1 -PackageVersion '1.1.0.1' -CreateDevelopmentCertificate -Force
+        run: .\scripts\Build-MSIX.ps1 -PackageVersion '1.1.0.1' -Force
+
+      - name: Sign MSIX with temporary development certificate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $publisher = 'CN=Anaf Ibn Shahibul'
+          $package = Join-Path $PWD 'TriangulumSpeech-1.1.0.1.msix'
+          $cer = Join-Path $PWD 'TriangulumSpeech-1.1.0.1-Dev.cer'
+          $pfx = Join-Path $env:RUNNER_TEMP 'TriangulumSpeech-1.1.0.1-Dev.pfx'
+          $passwordText = 'TriangulumCloudBuildOnly-2026'
+          $password = ConvertTo-SecureString $passwordText -AsPlainText -Force
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature `
+            -FriendlyName 'Triangulum Speech 1.1.0.1 Cloud Development' `
+            -CertStoreLocation 'Cert:\CurrentUser\My' `
+            -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3')
+          Export-Certificate -Cert $cert -FilePath $cer -Force | Out-Null
+          Export-PfxCertificate -Cert $cert -FilePath $pfx -Password $password | Out-Null
+          $signTool = Get-ChildItem "$env:ProgramFiles(x86)\Windows Kits\10\bin" -Filter SignTool.exe -Recurse |
+            Where-Object FullName -Match '\\x64\\SignTool\.exe$' |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $signTool) { throw 'SignTool.exe was not found on the Windows runner.' }
+          & $signTool.FullName sign /fd SHA256 /f $pfx /p $passwordText $package
+          if ($LASTEXITCODE -ne 0) { throw 'Cloud MSIX signing failed.' }
+          Remove-Item -LiteralPath $pfx -Force
 
       - name: Upload Windows MSIX artifact
         uses: actions/upload-artifact@v4
