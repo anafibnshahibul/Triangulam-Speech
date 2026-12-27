@@ -32,7 +32,13 @@ jobs:
 
       - name: Publish Windows application
         shell: pwsh
-        run: .\scripts\Build.ps1 -Configuration Release -PublishPath .build\publish
+        run: |
+          dotnet restore .\src\TriangulumSpeech.App\TriangulumSpeech.App.csproj
+          dotnet publish .\src\TriangulumSpeech.App\TriangulumSpeech.App.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=false -p:PublishReadyToRun=true `
+            -o .build\publish --no-restore
+          .\src\TriangulumShellExt\Build-ShellExt.ps1 -OutputPath .build\publish\TriangulumShellExt.dll
 
       - name: Package Windows MSIX
         shell: pwsh
