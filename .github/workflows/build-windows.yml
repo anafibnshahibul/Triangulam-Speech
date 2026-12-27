@@ -30,6 +30,10 @@ jobs:
       - name: Load MSVC build tools
         uses: ilammy/msvc-dev-cmd@v1
 
+      - name: Provision MakeAppx and SignTool
+        shell: pwsh
+        run: .\scripts\Setup-MSIXTools.ps1
+
       - name: Build Windows MSIX
         shell: pwsh
         run: .\scripts\Build-MSIX.ps1 -PackageVersion '1.1.0.1' -Force
