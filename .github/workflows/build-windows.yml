@@ -30,9 +30,13 @@ jobs:
       - name: Load MSVC build tools
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Build Windows MSIX
+      - name: Publish Windows application
         shell: pwsh
-        run: .\scripts\Build-MSIX.ps1 -PackageVersion '1.1.0.1' -Force
+        run: .\scripts\Build.ps1 -Configuration Release -PublishPath .build\publish
+
+      - name: Package Windows MSIX
+        shell: pwsh
+        run: .\scripts\Build-MSIX.ps1 -PackageVersion '1.1.0.1' -PublishPath .build\publish -SkipBuild -Force
 
       - name: Sign MSIX with temporary development certificate
         shell: pwsh
