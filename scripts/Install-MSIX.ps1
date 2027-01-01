@@ -7,15 +7,11 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path -LiteralPath $PackagePath)) { throw "MSIX not found: $PackagePath" }
 if (Test-Path -LiteralPath $DevelopmentCertificate) {
-    Import-Certificate -FilePath $DevelopmentCertificate -CertStoreLocation 'Cert:\CurrentUser\Root' | Out-Null
+    foreach ($store in @('Cert:\CurrentUser\Root', 'Cert:\CurrentUser\TrustedPeople')) {
+        Import-Certificate -FilePath $DevelopmentCertificate -CertStoreLocation $store | Out-Null
+    }
 }
 else { throw "Development certificate not found: $DevelopmentCertificate. Import the trusted signing certificate first." }
-$certificate = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new((Resolve-Path -LiteralPath $DevelopmentCertificate).Path)
-$machineTrust = Get-ChildItem 'Cert:\LocalMachine\Root' | Where-Object Thumbprint -EQ $certificate.Thumbprint
-$machinePublisherTrust = Get-ChildItem 'Cert:\LocalMachine\TrustedPeople' | Where-Object Thumbprint -EQ $certificate.Thumbprint
-if (-not $machineTrust -and -not $machinePublisherTrust) {
-    throw "Windows package deployment requires the development certificate in LocalMachine Root or TrustedPeople. Open an Administrator PowerShell and run: .\scripts\Trust-DevCertificate.ps1 -CertificatePath '$DevelopmentCertificate' ; then retry. For production, use your organization's trusted signer instead."
-}
 try {
     $existing = Get-AppxPackage -Name 'TriangulumSpeech' -ErrorAction SilentlyContinue
     if ($existing) {

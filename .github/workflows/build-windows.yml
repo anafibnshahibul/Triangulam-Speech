@@ -91,6 +91,10 @@ jobs:
             Remove-Item -LiteralPath $pfx -Force -ErrorAction SilentlyContinue
           }
 
+      - name: Prepare installer helper
+        shell: pwsh
+        run: Copy-Item .\scripts\Install-Cloud-MSIX.ps1 .\Install-Cloud-MSIX.ps1 -Force
+
       - name: Upload Windows MSIX artifact
         uses: actions/upload-artifact@v4
         with:
@@ -100,6 +104,18 @@ jobs:
             TriangulumSpeech-1.1.0.2.msix
             TriangulumSpeech-1.1.0.2-Dev.cer
             MSIX-SIGNING.txt
+            Install-Cloud-MSIX.ps1
+
+      - name: Install and verify MSIX
+        shell: pwsh
+        run: |
+          Import-Certificate -FilePath .\TriangulumSpeech-1.1.0.2-Dev.cer -CertStoreLocation 'Cert:\CurrentUser\Root' | Out-Null
+          Import-Certificate -FilePath .\TriangulumSpeech-1.1.0.2-Dev.cer -CertStoreLocation 'Cert:\CurrentUser\TrustedPeople' | Out-Null
+          Add-AppxPackage -Path .\TriangulumSpeech-1.1.0.2.msix -ForceApplicationShutdown
+          $installed = Get-AppxPackage -Name TriangulumSpeech
+          if (-not $installed) { throw 'MSIX installation verification failed.' }
+          if ($installed.Version -ne [version]'1.1.0.2') { throw "Unexpected installed version: $($installed.Version)" }
+          Write-Host "Verified installed package $($installed.PackageFullName)"
 
       - name: Upload Windows published files
         uses: actions/upload-artifact@v4

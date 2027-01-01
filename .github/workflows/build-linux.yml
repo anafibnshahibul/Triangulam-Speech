@@ -35,6 +35,11 @@ jobs:
           RID: ${{ matrix.rid }}
           DPKG_ARCH: ${{ matrix.arch }}
         run: bash scripts/linux/build-deb.sh
+      - name: Install and verify .deb
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          test -x /usr/bin/triangulum-speech
+          dpkg-query -W triangulum-speech
       - uses: actions/upload-artifact@v4
         with:
           name: triangulum-speech-debian-${{ matrix.arch }}
@@ -57,13 +62,24 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: Download appimagetool
-        run: curl -L --fail -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage && chmod +x "$RUNNER_TEMP/appimagetool"
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb
+          curl -L --fail -o "$RUNNER_TEMP/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$RUNNER_TEMP/appimagetool"
       - name: Build AppImage
         env:
           RID: ${{ matrix.rid }}
           ARCH: ${{ matrix.arch }}
           APPIMAGETOOL: ${{ runner.temp }}/appimagetool
         run: bash scripts/linux/build-appimage.sh
+      - name: Smoke-test AppImage
+        run: |
+          chmod +x dist/*.AppImage
+          set +e
+          timeout 10s xvfb-run -a dist/*.AppImage
+          code=$?
+          set -e
+          if [ "$code" -ne 0 ] && [ "$code" -ne 124 ]; then exit "$code"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: triangulum-speech-appimage-${{ matrix.arch }}
@@ -74,13 +90,18 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Install build tools
-        run: pacman -Sy --noconfirm git dotnet-sdk base-devel
+        run: pacman -Sy --noconfirm git dotnet-sdk base-devel python python-pip tesseract ffmpeg
       - uses: actions/checkout@v4
       - name: Build Arch package
         run: |
           useradd --create-home builder
           chown -R builder:builder "$GITHUB_WORKSPACE"
           su - builder -c "cd '$GITHUB_WORKSPACE' && bash scripts/linux/build-arch.sh"
+      - name: Install and verify Arch package
+        run: |
+          pacman -U --noconfirm --nodeps dist/*.pkg.tar.zst
+          test -x /usr/bin/triangulum-speech
+          pacman -Q triangulum-speech
       - uses: actions/upload-artifact@v4
         with:
           name: triangulum-speech-arch
@@ -106,6 +127,10 @@ jobs:
           mkdir -p dist .build
           flatpak-builder --force-clean --repo=.build/flatpak-repo .build/flatpak-build Packaging/flatpak/org.triangulumspeech.TriangulumSpeech.yml
           flatpak build-bundle .build/flatpak-repo dist/TriangulumSpeech-1.1.0.2.flatpak org.triangulumspeech.TriangulumSpeech
+      - name: Install and verify Flatpak bundle
+        run: |
+          flatpak install --user --noninteractive dist/TriangulumSpeech-1.1.0.2.flatpak
+          flatpak info --user org.triangulumspeech.TriangulumSpeech
       - uses: actions/upload-artifact@v4
         with:
           name: triangulum-speech-flatpak
