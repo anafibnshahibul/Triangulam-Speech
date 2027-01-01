@@ -111,7 +111,17 @@ jobs:
         run: |
           Import-Certificate -FilePath .\TriangulumSpeech-1.1.0.2-Dev.cer -CertStoreLocation 'Cert:\CurrentUser\Root' | Out-Null
           Import-Certificate -FilePath .\TriangulumSpeech-1.1.0.2-Dev.cer -CertStoreLocation 'Cert:\CurrentUser\TrustedPeople' | Out-Null
-          Add-AppxPackage -Path .\TriangulumSpeech-1.1.0.2.msix -ForceApplicationShutdown
+          $packagePath = (Resolve-Path .\TriangulumSpeech-1.1.0.2.msix).Path
+          $installJob = Start-Job -ScriptBlock {
+            param($path)
+            Add-AppxPackage -Path $path -ForceApplicationShutdown
+          } -ArgumentList $packagePath
+          if (-not (Wait-Job $installJob -Timeout 180)) {
+            Stop-Job $installJob
+            throw 'MSIX installation verification timed out after 180 seconds.'
+          }
+          Receive-Job $installJob -ErrorAction Stop
+          Remove-Job $installJob -Force
           $installed = Get-AppxPackage -Name TriangulumSpeech
           if (-not $installed) { throw 'MSIX installation verification failed.' }
           if ($installed.Version -ne [version]'1.1.0.2') { throw "Unexpected installed version: $($installed.Version)" }
