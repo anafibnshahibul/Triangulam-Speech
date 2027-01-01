@@ -36,9 +36,23 @@ jobs:
           dotnet restore .\src\TriangulumSpeech.App\TriangulumSpeech.App.csproj
           dotnet publish .\src\TriangulumSpeech.App\TriangulumSpeech.App.csproj `
             -c Release -r win-x64 --self-contained true `
-            -p:PublishSingleFile=false -p:PublishReadyToRun=true `
+            -p:PublishSingleFile=false -p:PublishReadyToRun=false `
             -o .build\publish --no-restore
           .\src\TriangulumShellExt\Build-ShellExt.ps1 -OutputPath .build\publish\TriangulumShellExt.dll
+
+      - name: Expose Windows SDK packaging tools
+        shell: pwsh
+        run: |
+          $sdkRoot = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+          $makeAppx = Get-ChildItem $sdkRoot -Filter MakeAppx.exe -Recurse |
+            Where-Object FullName -Match '\\x64\\MakeAppx\.exe$' |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          $signTool = Get-ChildItem $sdkRoot -Filter SignTool.exe -Recurse |
+            Where-Object FullName -Match '\\x64\\SignTool\.exe$' |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $makeAppx -or -not $signTool) { throw 'Windows SDK MakeAppx.exe or SignTool.exe was not found.' }
+          Add-Content $env:GITHUB_PATH (Split-Path $makeAppx.FullName)
+          Write-Host "Using Windows SDK tools from $(Split-Path $makeAppx.FullName)"
 
       - name: Package Windows MSIX
         shell: pwsh
