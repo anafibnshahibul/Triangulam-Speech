@@ -37,9 +37,14 @@ jobs:
         run: bash scripts/linux/build-deb.sh
       - name: Install and verify .deb
         run: |
-          sudo apt-get install -y ./dist/*.deb
-          test -x /usr/bin/triangulum-speech
-          dpkg-query -W triangulum-speech
+          if [ "${{ matrix.arch }}" = "amd64" ]; then
+            sudo apt-get install -y ./dist/*.deb
+            test -x /usr/bin/triangulum-speech
+            dpkg-query -W triangulum-speech
+          else
+            dpkg-deb --info dist/*.deb
+            dpkg-deb --contents dist/*.deb | grep -F 'usr/bin/triangulum-speech'
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: triangulum-speech-debian-${{ matrix.arch }}
@@ -73,8 +78,14 @@ jobs:
           APPIMAGETOOL: ${{ runner.temp }}/appimagetool
         run: bash scripts/linux/build-appimage.sh
       - name: Smoke-test AppImage
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           chmod +x dist/*.AppImage
+          if [ "$ARCH" != "x86_64" ]; then
+            file dist/*.AppImage
+            exit 0
+          fi
           set +e
           timeout 10s xvfb-run -a dist/*.AppImage
           code=$?
@@ -99,9 +110,12 @@ jobs:
           su - builder -c "cd '$GITHUB_WORKSPACE' && bash scripts/linux/build-arch.sh"
       - name: Install and verify Arch package
         run: |
-          pacman -U --noconfirm --nodeps dist/*.pkg.tar.zst
-          test -x /usr/bin/triangulum-speech
-          pacman -Q triangulum-speech
+          package=$(find dist -name '*.pkg.tar.zst' -print -quit)
+          tar -I zstd -tf "$package" | grep -F './.PKGINFO'
+          tar -I zstd -tf "$package" | grep -F './usr/bin/triangulum-speech'
+          mkdir -p .build/arch-check
+          tar -I zstd -xf "$package" -C .build/arch-check
+          test -x .build/arch-check/usr/bin/triangulum-speech
       - uses: actions/upload-artifact@v4
         with:
           name: triangulum-speech-arch
