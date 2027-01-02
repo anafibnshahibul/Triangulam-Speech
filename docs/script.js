@@ -1,9 +1,91 @@
 (() => {
   "use strict";
+  document.documentElement.classList.add("js");
 
   const repository = "anafibnshahibul/Triangulam-Speech";
   const latestReleaseUrl = `https://api.github.com/repos/${repository}/releases/latest`;
   const fallbackReleaseUrl = `https://github.com/${repository}/releases/latest`;
+
+  const themeButton = document.querySelector("[data-theme-toggle]");
+  if (themeButton) {
+    const root = document.documentElement;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    const systemScheme = window.matchMedia("(prefers-color-scheme: dark)");
+    const themeStatus = document.createElement("span");
+    const themes = ["system", "light", "dark"];
+    let theme = "system";
+    let storageAvailable = true;
+    themeStatus.className = "sr-only";
+    themeStatus.setAttribute("aria-live", "polite");
+    themeButton.after(themeStatus);
+
+    try {
+      const savedTheme = localStorage.getItem("triangulum-theme");
+      if (themes.includes(savedTheme)) theme = savedTheme;
+    } catch {
+      storageAvailable = false;
+      themeStatus.textContent = "Theme preference storage is unavailable; changes apply for this visit.";
+    }
+
+    function applyTheme(nextTheme, save = false) {
+      theme = nextTheme;
+      if (theme === "system") delete root.dataset.theme;
+      else root.dataset.theme = theme;
+      const systemPrefersDark = systemScheme.matches;
+      if (themeColor) {
+        themeColor.setAttribute("content", theme === "dark" || (theme === "system" && systemPrefersDark) ? "#080d18" : "#fbfaf7");
+      }
+      themeButton.textContent = `Theme: ${theme}`;
+      themeButton.setAttribute("aria-label", `Color theme: ${theme}. Activate to change.`);
+      if (!save) return;
+      try {
+        localStorage.setItem("triangulum-theme", theme);
+        themeStatus.textContent = `Color theme set to ${theme}.`;
+      } catch {
+        storageAvailable = false;
+        themeStatus.textContent = "Theme changed for this visit; the preference could not be saved.";
+      }
+    }
+
+    applyTheme(theme);
+    systemScheme.addEventListener("change", (event) => {
+      if (theme === "system" && themeColor) {
+        themeColor.setAttribute("content", event.matches ? "#080d18" : "#fbfaf7");
+      }
+    });
+    themeButton.addEventListener("click", () => {
+      const nextTheme = themes[(themes.indexOf(theme) + 1) % themes.length];
+      applyTheme(nextTheme, true);
+    });
+    if (!storageAvailable) {
+      themeButton.title = "Theme changes apply for this visit only.";
+    }
+  }
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const revealTargets = document.querySelectorAll(
+      ".hero-copy, .hero-art, .platform-strip-inner, .section-heading, .feature-card, " +
+      ".privacy-inner, .closing-cta, .page-hero, .about-main, .about-aside, " +
+      ".privacy-detail, .download-panel, .download-aside, .support-grid > div, " +
+      ".feature-detail, .guide-step, .guide-aside, .platform-card, .platform-footnote, " +
+      ".faq-group, .faq-contact"
+    );
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealTargets.forEach((target, index) => {
+      target.classList.add("reveal");
+      target.style.setProperty("--reveal-delay", `${(index % 4) * 65}ms`);
+      revealObserver.observe(target);
+    });
+  }
 
   const menuButton = document.querySelector(".menu-toggle");
   const navigation = document.querySelector("#site-nav");

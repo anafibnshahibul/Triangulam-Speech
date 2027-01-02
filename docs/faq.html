@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101626">
+  <meta name="description" content="Answers about Triangulum Speech installation, file formats, online voices, privacy, and supported systems.">
+  <title>FAQ — Triangulum Speech</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="script.js?v=3" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Triangulum Speech home"><span class="brand-mark" aria-hidden="true">T</span><span>Triangulum <strong>Speech</strong></span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="index.html">Overview</a><a href="features.html">Features</a><a href="guide.html">Guide</a><a href="download.html">Downloads</a><a href="about.html">About</a><a class="nav-source" href="https://github.com/anafibnshahibul/Triangulam-Speech">GitHub <span aria-hidden="true">↗</span></a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Color theme: system" title="Cycle color theme">Theme: system</button>
+    </nav>
+  </header>
+  <main>
+    <section class="page-hero wrap">
+      <p class="eyebrow">GOOD QUESTIONS</p>
+      <h1>A few things<br><span>you might wonder.</span></h1>
+      <p>Quick answers about supported files, voices, privacy, and getting the app installed.</p>
+    </section>
+    <section class="section wrap faq-section">
+      <div class="faq-group"><p class="eyebrow">GETTING STARTED</p>
+        <details><summary>Which systems have official packages?</summary><p>Windows 10 version 2004 or later and Windows 11 (x86_64), Debian/Ubuntu (amd64 and arm64), Arch Linux (x86_64), AppImage (x86_64 and aarch64), and Flatpak (x86_64). Visit the <a href="platforms.html">platforms page</a> for package details.</p></details>
+        <details><summary>What should I install on Debian or Ubuntu?</summary><p>Download the .deb for your processor architecture, install it with apt, then run <code>/opt/triangulum-speech/setup-backend.sh</code> to prepare text extraction and online voices. See the <a href="guide.html">getting started guide</a>.</p></details>
+        <details><summary>Does Triangulum Speech run on macOS or every Linux distribution?</summary><p>There is no official macOS build. Other Linux distributions may be able to run the portable AppImage, but they are not individually packaged or tested.</p></details>
+      </div>
+      <div class="faq-group"><p class="eyebrow">FILES &amp; AUDIO</p>
+        <details><summary>Which files can I open?</summary><p>Documents: PDF, DOCX, TXT, Markdown, CSV, and LOG. Images: JPG, JPEG, PNG, BMP, WEBP, TIF, and TIFF. Password-protected PDFs and legacy DOC files are not supported; extracted text is limited to 1,000,000 characters.</p></details>
+        <details><summary>Can I edit text before creating audio?</summary><p>Yes. Review and edit extracted content, or type and paste text into the app before synthesis.</p></details>
+        <details><summary>Which audio formats can I export?</summary><p>WAV and MP3. You can preview the result and adjust speed or volume before saving.</p></details>
+      </div>
+      <div class="faq-group"><p class="eyebrow">VOICES &amp; PRIVACY</p>
+        <details><summary>Does it work offline?</summary><p>File extraction and OCR run locally. Windows can use installed SAPI voices offline. Edge neural voices need an internet connection; Linux synthesis uses Edge TTS online and has no offline speech engine.</p></details>
+        <details><summary>Is my document sent to a server?</summary><p>Documents are read and extracted locally; the app does not upload files for extraction. When you use online Edge TTS, the text and selected voice are sent for synthesis. Windows asks for permission before the first online synthesis.</p></details>
+        <details><summary>Why does Windows ask me about a certificate?</summary><p>Some releases use a development-signed MSIX. Windows may require trusting its matching certificate before installation. A development certificate is not a trusted publisher identity; only install certificates and packages you choose to trust.</p></details>
+      </div>
+      <p class="faq-contact">Still stuck? <a href="https://github.com/anafibnshahibul/Triangulam-Speech/issues">Open an issue on GitHub <span aria-hidden="true">↗</span></a>.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">T</span><span>Triangulum <strong>Speech</strong></span></a><p class="footer-credit">Open source. Made for listening by <a href="https://github.com/anafibnshahibul">Anaf Ibn Shahibul</a></p><div class="footer-links"><a href="features.html">Features</a><a href="guide.html">Guide</a><a href="platforms.html">Platforms</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="download.html">Downloads</a><a href="https://github.com/anafibnshahibul/Triangulam-Speech">GitHub ↗</a></div></div></footer>
+</body>
+</html>

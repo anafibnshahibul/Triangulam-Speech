@@ -275,4 +275,7 @@ Contributions are welcome. Before submitting a pull request:
 
 The project website is published from [`docs/`](docs/). The
 [`Check release packages`](.github/workflows/check-release-packages.yml) workflow
-verifies the expected platform assets whenever a release is published.
+verifies the expected platform assets whenever a release is published. Visit the
+[project website](https://anafibnshahibul.github.io/Triangulam-Speech/) for feature
+details, a getting-started guide, supported-platform comparisons, FAQs, and
+interactive downloads.

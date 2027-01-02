@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101626">
+  <meta name="description" content="Compare official Triangulum Speech packages for Windows, Debian, Ubuntu, Arch Linux, AppImage, and Flatpak.">
+  <title>Supported platforms — Triangulum Speech</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="script.js?v=3" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Triangulum Speech home"><span class="brand-mark" aria-hidden="true">T</span><span>Triangulum <strong>Speech</strong></span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="index.html">Overview</a><a href="features.html">Features</a><a href="guide.html">Guide</a><a href="download.html">Downloads</a><a href="about.html">About</a><a class="nav-source" href="https://github.com/anafibnshahibul/Triangulam-Speech">GitHub <span aria-hidden="true">↗</span></a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Color theme: system" title="Cycle color theme">Theme: system</button>
+    </nav>
+  </header>
+  <main>
+    <section class="page-hero wrap">
+      <p class="eyebrow">OFFICIAL RELEASE TARGETS</p>
+      <h1>Your system.<br><span>Your package.</span></h1>
+      <p>These are the platforms and processor architectures with packages checked on each published GitHub release.</p>
+    </section>
+    <section class="section wrap">
+      <div class="platform-cards">
+        <article class="platform-card"><span class="platform-tag">WINDOWS</span><h2>Windows 10 &amp; 11</h2><p>Windows 10 version 2004 or later, or Windows 11.</p><dl><div><dt>Package</dt><dd>MSIX</dd></div><div><dt>Architecture</dt><dd>x86_64</dd></div><div><dt>Speech</dt><dd>Installed SAPI voices; optional Edge neural voices</dd></div></dl><p class="platform-warning">A development certificate may be included with a release. Only trust certificates you understand.</p></article>
+        <article class="platform-card"><span class="platform-tag">DEBIAN FAMILY</span><h2>Debian &amp; Ubuntu</h2><p>Install the native Debian package using apt.</p><dl><div><dt>Package</dt><dd>.deb</dd></div><div><dt>Architecture</dt><dd>amd64 and arm64</dd></div><div><dt>Speech</dt><dd>Online Edge TTS</dd></div></dl><p class="platform-warning">The backend setup script needs internet access. Runtime dependencies include Python, Tesseract OCR, and FFmpeg.</p></article>
+        <article class="platform-card"><span class="platform-tag">ARCH</span><h2>Arch Linux</h2><p>Install the native package with pacman.</p><dl><div><dt>Package</dt><dd>.pkg.tar.zst</dd></div><div><dt>Architecture</dt><dd>x86_64</dd></div><div><dt>Speech</dt><dd>Online Edge TTS</dd></div></dl><p class="platform-warning">The release package targets x86_64. Linux synthesis requires an internet connection.</p></article>
+        <article class="platform-card"><span class="platform-tag">PORTABLE LINUX</span><h2>AppImage</h2><p>Download a portable application image for Linux.</p><dl><div><dt>Package</dt><dd>.AppImage</dd></div><div><dt>Architecture</dt><dd>x86_64 and aarch64</dd></div><div><dt>Speech</dt><dd>Online Edge TTS</dd></div></dl><p class="platform-warning">Mark the downloaded file executable before launching it. Other distributions are not individually packaged or tested.</p></article>
+        <article class="platform-card"><span class="platform-tag">SANDBOXED LINUX</span><h2>Flatpak</h2><p>Install the published Flatpak bundle with Flatpak.</p><dl><div><dt>Package</dt><dd>.flatpak bundle</dd></div><div><dt>Architecture</dt><dd>x86_64</dd></div><div><dt>Speech</dt><dd>Online Edge TTS</dd></div></dl><p class="platform-warning">The release workflow builds and verifies the x86_64 bundle.</p></article>
+      </div>
+      <div class="platform-footnote"><p>Linux packages do not include an offline speech engine. Edge neural synthesis sends the text and selected voice to the online Edge TTS service when requested. File extraction and OCR run locally.</p><a class="button button-primary" href="download.html">Choose a download <span aria-hidden="true">→</span></a></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">T</span><span>Triangulum <strong>Speech</strong></span></a><p class="footer-credit">Open source. Made for listening by <a href="https://github.com/anafibnshahibul">Anaf Ibn Shahibul</a></p><div class="footer-links"><a href="features.html">Features</a><a href="guide.html">Guide</a><a href="platforms.html">Platforms</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="download.html">Downloads</a><a href="https://github.com/anafibnshahibul/Triangulam-Speech">GitHub ↗</a></div></div></footer>
+</body>
+</html>
