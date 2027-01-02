@@ -1,0 +1,75 @@
+# ---------------------------------------------------------
+# Global text normalization
+# ---------------------------------------------------------
+* text=auto
+
+# Ensure consistent LF endings for cross‑platform code
+*.cs      text eol=lf
+*.xaml    text eol=lf
+*.csproj  text eol=lf
+*.sln     text eol=lf
+*.xml     text eol=lf
+*.json    text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.md      text eol=lf
+*.html    text eol=lf
+*.css     text eol=lf
+*.js      text eol=lf
+*.py      text eol=lf
+*.txt     text eol=lf
+*.csv     text eol=lf
+*.log     text eol=lf
+
+# ---------------------------------------------------------
+# Binary files (no diff, no text normalization)
+# ---------------------------------------------------------
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.bmp     binary
+*.webp    binary
+*.tif     binary
+*.tiff    binary
+
+# Audio output formats
+*.wav     binary
+*.mp3     binary
+
+# Windows packaging artifacts
+*.msix    binary
+*.pfx     binary
+
+# Linux packaging artifacts
+*.deb     binary
+*.AppImage binary
+
+# ---------------------------------------------------------
+# Scripts
+# ---------------------------------------------------------
+*.sh      text eol=lf
+*.ps1     text eol=crlf
+
+# ---------------------------------------------------------
+# GitHub workflow files
+# ---------------------------------------------------------
+.github/** text eol=lf
+
+# ---------------------------------------------------------
+# Documentation site
+# ---------------------------------------------------------
+docs/** text eol=lf
+
+# ---------------------------------------------------------
+# Tests
+# ---------------------------------------------------------
+tests/** text eol=lf
+
+# ---------------------------------------------------------
+# Export rules (exclude internal files from release archives)
+# ---------------------------------------------------------
+.gitignore export-ignore
+.github    export-ignore
+tests      export-ignore
+THIRD-PARTY-NOTICES.md export-ignore
+AGENTS.md export-ignore

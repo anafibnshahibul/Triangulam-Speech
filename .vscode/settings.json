@@ -1,0 +1,25 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "ms-dotnettools.csharp",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+
+  "csharp.format.enable": true,
+  "csharp.referencesCodeLens.enabled": true,
+  "csharp.testsCodeLens.enabled": true,
+
+  "dotnet.defaultSolution": "TriangulamSpeech.sln",
+
+  "python.analysis.typeCheckingMode": "basic",
+  "python.formatting.provider": "black",
+
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
+  "terminal.integrated.defaultProfile.linux": "bash",
+
+  "search.exclude": {
+    "**/bin": true,
+    "**/obj": true,
+    "**/out": true,
+    "**/publish": true
+  }
+}
