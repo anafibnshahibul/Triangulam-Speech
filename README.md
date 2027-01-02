@@ -6,7 +6,7 @@
   **Turn documents, images, and typed text into natural audio on Windows and Linux.**
 
   [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)](#requirements)
-  [![Debian](https://img.shields.io/badge/Debian%20%2F%20Ubuntu-.deb-A81D33?logo=debian&logoColor=white)](#debian-and-ubuntu)
+  [![Linux](https://img.shields.io/badge/Linux-Arch%20%7C%20Debian%20%7C%20AppImage%20%7C%20Flatpak-A81D33?logo=linux&logoColor=white)](#supported-platforms)
   [![.NET](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)](#build-from-source)
   [![Architecture](https://img.shields.io/badge/Architecture-x64-5C2D91)](#requirements)
   [![Privacy](https://img.shields.io/badge/Privacy-Local%20Processing%20%2B%20Online%20TTS-2E7D32)](#privacy)
@@ -15,8 +15,8 @@
     <img src="https://img.shields.io/badge/Download%20for%20Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download the latest Windows release">
   </a>
   &nbsp;&nbsp;
-  <a href="#debian-and-ubuntu">
-    <img src="https://img.shields.io/badge/Download%20for%20Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white" alt="Download for Debian and Ubuntu">
+  <a href="https://anafibnshahibul.github.io/Triangulam-Speech/">
+    <img src="https://img.shields.io/badge/All%20downloads%20%26%20website-5B5BD6?style=for-the-badge&logo=githubpages&logoColor=white" alt="Browse downloads and the project website">
   </a>
   &nbsp;&nbsp;
   <a href="#build-from-source">
@@ -33,6 +33,24 @@ native Windows WPF app and a separate Linux Avalonia app, both using local docum
 extraction with optional online neural voices. File processing stays on your device;
 Linux speech synthesis uses Edge TTS online.
 
+## Supported platforms
+
+Packages are built for the platforms and architectures below. The release workflow
+checks for every listed package when a GitHub release is published.
+
+| Platform | Package | Supported architecture(s) | Install guide |
+|:--|:--|:--|:--|
+| Windows 10 (version 2004+) / 11 | MSIX | x64 | [Windows package](#windows-package) |
+| Debian / Ubuntu | `.deb` | x86_64 (`amd64`), ARM64 (`arm64`) | [Debian and Ubuntu](#debian-and-ubuntu) |
+| Arch Linux | `.pkg.tar.zst` | x86_64 | [Arch Linux](#arch-linux) |
+| Linux (portable) | AppImage | x86_64, ARM64 (`aarch64`) | [AppImage](#appimage) |
+| Linux (Flatpak) | `.flatpak` bundle | x86_64 | [Flatpak](#flatpak) |
+
+Other distributions may be able to run the AppImage, but are not individually
+packaged or tested by this project. See the [interactive download page](https://anafibnshahibul.github.io/Triangulam-Speech/download.html)
+for the latest release assets. Linux builds use online Edge TTS and require internet
+access for speech synthesis.
+
 ## Highlights
 
 | | |
@@ -42,7 +60,7 @@ Linux speech synthesis uses Edge TTS online.
 | **Text editor** | Review and edit extracted text before generating audio. |
 | **Voice choice** | Use installed Windows SAPI voices or optional Microsoft Edge neural voices. Linux uses Edge neural voices. |
 | **Audio export** | Preview speech and save output as WAV or MP3. |
-| **Linux package** | Install the Debian/Ubuntu x64 `.deb` package from the latest release. |
+| **Linux packages** | Install native Debian/Ubuntu or Arch packages, or choose portable AppImage and Flatpak builds. |
 | **Explorer integration** | Open supported files directly from the Windows context menu. |
 | **Local-first privacy** | Extraction and OCR run locally; Linux speech synthesis requires Edge TTS online. |
 
@@ -59,14 +77,18 @@ Linux speech synthesis uses Edge TTS online.
 
 ### Debian and Ubuntu
 
-The latest release includes a Debian/Ubuntu x64 `.deb` package.
+The latest release includes Debian/Ubuntu `.deb` packages for x86_64 and ARM64.
 
-1. Download `triangulum-speech_*_linux-x64.deb` from the [latest release](https://github.com/anafibnshahibul/Triangulam-Speech/releases/latest).
+1. Download the matching `triangulum-speech_*_amd64.deb` or
+   `triangulum-speech_*_arm64.deb` package from the
+   [latest release](https://github.com/anafibnshahibul/Triangulam-Speech/releases/latest).
 2. Install it from the directory where you downloaded it:
 
    ```bash
-   sudo apt install ./triangulum-speech_*_linux-x64.deb
+   sudo apt install ./triangulum-speech_*_amd64.deb
    ```
+
+   Use `./triangulum-speech_*_arm64.deb` instead on ARM64.
 
 3. Set up the Python extraction and Edge TTS backend (internet access is required):
 
@@ -76,6 +98,34 @@ The latest release includes a Debian/Ubuntu x64 `.deb` package.
 
 The Linux app uses online Edge voices and does not include an offline speech engine.
 See [`scripts/linux/README.md`](scripts/linux/README.md) for build instructions.
+
+### Arch Linux
+
+Download the x86_64 `triangulum-speech-*-x86_64.pkg.tar.zst` package from the
+[latest release](https://github.com/anafibnshahibul/Triangulam-Speech/releases/latest)
+and install it with pacman:
+
+```bash
+sudo pacman -U ./triangulum-speech-*-x86_64.pkg.tar.zst
+```
+
+### AppImage
+
+The x86_64 and ARM64 AppImages are portable Linux packages. Download the asset for
+your architecture, then make it executable and run it:
+
+```bash
+chmod +x ./TriangulumSpeech-*.AppImage
+./TriangulumSpeech-*.AppImage
+```
+
+### Flatpak
+
+The latest release includes an x86_64 Flatpak bundle. Install it with Flatpak:
+
+```bash
+flatpak install --user ./TriangulumSpeech.flatpak
+```
 
 ### Windows package
 
@@ -109,8 +159,12 @@ Run as a development machine administrator:
 
 **Debian/Ubuntu**
 
-- x64 system and the Debian package's dependencies (`python3`, `python3-venv`, `tesseract-ocr`, and `ffmpeg`)
+- x86_64 or ARM64 system and the Debian package's dependencies (`python3`, `python3-venv`, `tesseract-ocr`, and `ffmpeg`)
 - Internet access to install the Python backend and use Edge neural voices
+
+**Arch Linux, AppImage, and Flatpak**: see the architecture limits in the
+[supported-platforms table](#supported-platforms). Linux speech synthesis requires
+internet access.
 
 For source builds, install:
 
@@ -218,3 +272,7 @@ Contributions are welcome. Before submitting a pull request:
 3. Run the C# and Python test suites.
 4. For UI changes, include a screenshot or short recording.
 5. Document setup, packaging, or signing impacts when applicable.
+
+The project website is published from [`docs/`](docs/). The
+[`Check release packages`](.github/workflows/check-release-packages.yml) workflow
+verifies the expected platform assets whenever a release is published.

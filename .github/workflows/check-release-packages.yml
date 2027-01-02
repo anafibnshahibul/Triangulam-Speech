@@ -1,0 +1,48 @@
+name: Check release packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Tag of the published release to verify (leave blank for latest)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify-platform-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify published platform assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$RELEASE_TAG" ]]; then
+            gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > release-assets.txt
+          else
+            gh release view --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' > release-assets.txt
+          fi
+
+          require_asset() {
+            local description="$1"
+            local pattern="$2"
+            if ! grep -Eiq "$pattern" release-assets.txt; then
+              echo "::error::Missing release asset for $description (expected pattern: $pattern)"
+              exit 1
+            fi
+            echo "Found release asset for $description"
+          }
+
+          require_asset "Windows x86_64 MSIX" '^TriangulumSpeech-.*\.msix$'
+          require_asset "Debian / Ubuntu x86_64" '^triangulum-speech_.*_amd64\.deb$'
+          require_asset "Debian / Ubuntu ARM64" '^triangulum-speech_.*_arm64\.deb$'
+          require_asset "Arch Linux x86_64" '^triangulum-speech-.*-x86_64\.pkg\.tar\.zst$'
+          require_asset "Linux AppImage x86_64" '^TriangulumSpeech-.*-x86_64\.AppImage$'
+          require_asset "Linux AppImage ARM64" '^TriangulumSpeech-.*-aarch64\.AppImage$'
+          require_asset "Linux Flatpak x86_64" '^TriangulumSpeech\.flatpak$'

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101626">
+  <meta name="description" content="Choose the right Triangulum Speech download for Windows, Arch Linux, Debian, AppImage, or Flatpak.">
+  <title>Downloads — Triangulum Speech</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Triangulum Speech home"><span class="brand-mark" aria-hidden="true">T</span><span>Triangulum <strong>Speech</strong></span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      <a href="index.html">Overview</a><a class="active" href="download.html">Downloads</a><a href="about.html">About</a><a class="nav-source" href="https://github.com/anafibnshahibul/Triangulam-Speech">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="page-hero download-hero wrap">
+      <p class="eyebrow"><span class="status-dot"></span> OFFICIAL RELEASES</p>
+      <h1>A download that<br><span>fits your setup.</span></h1>
+      <p>Choose your platform and architecture. We’ll find the matching file in the latest GitHub release.</p>
+    </section>
+    <section class="download-section wrap">
+      <div class="download-panel">
+        <div class="download-controls">
+          <label for="platform">Your platform
+            <select id="platform">
+              <option value="" selected>Choose your platform</option>
+              <option value="windows">Windows</option>
+              <option value="debian">Debian / Ubuntu</option>
+              <option value="arch">Arch Linux</option>
+              <option value="appimage">AppImage</option>
+              <option value="flatpak">Flatpak</option>
+            </select>
+          </label>
+          <label for="architecture" id="architecture-field">Architecture
+            <select id="architecture">
+              <option value="x64">x86_64</option>
+              <option value="arm64">ARM64</option>
+            </select>
+          </label>
+        </div>
+        <div class="release-line">
+          <span class="release-indicator"></span>
+          <span id="release-name">Loading latest release…</span>
+          <a href="https://github.com/anafibnshahibul/Triangulam-Speech/releases/latest">View all releases <span aria-hidden="true">↗</span></a>
+        </div>
+        <div id="download-result" class="download-result" aria-live="polite" aria-busy="true">
+          <div class="download-file-icon" aria-hidden="true">↓</div>
+          <div class="download-file-copy"><span class="eyebrow">GET THE APP</span><h2 id="asset-title">Finding your download</h2><p id="asset-details">Checking the latest published release assets.</p></div>
+          <a class="button button-primary download-button" id="download-button" href="https://github.com/anafibnshahibul/Triangulam-Speech/releases/latest">Please wait</a>
+        </div>
+        <div id="extra-downloads" class="extra-downloads"></div>
+        <p id="install-note" class="install-note">Downloads are served directly by GitHub Releases.</p>
+        <p id="download-status" class="download-status" role="status">Connecting to GitHub Releases…</p>
+      </div>
+      <aside class="download-aside">
+        <p class="eyebrow">NOT SURE WHICH ONE?</p>
+        <h2>Pick the package for your system.</h2>
+        <p>Debian and Ubuntu use <code>.deb</code>. Arch uses a pacman package. AppImage is portable; Flatpak installs through Flatpak.</p>
+        <p>Native builds are available for x86_64, with ARM64 packages for Debian/Ubuntu and AppImage.</p>
+        <a href="about.html">See supported formats and privacy <span aria-hidden="true">→</span></a>
+      </aside>
+    </section>
+    <section class="section wrap supported-section">
+      <div class="section-heading"><p class="eyebrow">BUILT AND RELEASE-CHECKED</p><h2>Available platforms.</h2><p>Release assets are checked for each of these targets when a GitHub release is published.</p></div>
+      <div class="support-grid">
+        <div><strong>Windows</strong><span>10 (2004+) and 11 · x86_64 · MSIX</span></div>
+        <div><strong>Debian / Ubuntu</strong><span>x86_64 and ARM64 · .deb</span></div>
+        <div><strong>Arch Linux</strong><span>x86_64 · pacman package</span></div>
+        <div><strong>Linux AppImage</strong><span>x86_64 and ARM64 · portable</span></div>
+        <div><strong>Linux Flatpak</strong><span>x86_64 · bundle</span></div>
+      </div>
+      <p class="fine-print">Other Linux distributions may run the AppImage but are not individually packaged or tested. Linux speech synthesis requires an internet connection.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">T</span><span>Triangulum <strong>Speech</strong></span></a><span>Open source. Made for listening.</span><div><a href="about.html">About</a><a href="download.html">Downloads</a><a href="https://github.com/anafibnshahibul/Triangulam-Speech">GitHub ↗</a></div></div></footer>
+</body>
+</html>
